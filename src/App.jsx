@@ -1182,6 +1182,15 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
   const [hintSq, setHintSq] = useState(null);
   const [done, setDone] = useState(false);
   const [autoRunning, setAutoRunning] = useState(false);
+  // { san, note, byPlayer } — объяснение последнего хода
+  const [lastNote, setLastNote] = useState(null);
+  // показывать ли note ожидаемого хода до его совершения
+  const [showNote, setShowNote] = useState(false);
+
+  function pieceName(piece) {
+    if (!piece) return "Фигура";
+    return { p: "Пешка", r: "Ладья", n: "Конь", b: "Слон", q: "Ферзь", k: "Король" }[piece[1]] || "Фигура";
+  }
 
   const pos = positions[step];
 
@@ -1193,7 +1202,9 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
   useEffect(() => {
     if (done || isPlayerTurn || step >= total) return;
     setAutoRunning(true);
+    const mv = variation.moves[step];
     const id = setTimeout(() => {
+      setLastNote({ san: mv?.san || "", note: mv?.note || "", byPlayer: false });
       setStep(s => s + 1);
       playSound("move");
       setAutoRunning(false);
@@ -1202,7 +1213,8 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
   }, [step, isPlayerTurn, done, total]);
 
   function reset() {
-    setStep(0); setSelected(null); setMsg(""); setHintSq(null); setDone(false);
+    setStep(0); setSelected(null); setMsg(""); setHintSq(null);
+    setDone(false); setLastNote(null); setShowNote(false);
   }
 
   function handleSquare(r, c) {
@@ -1219,6 +1231,9 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
         // Верно
         const wasCapture = positions[step].board[r][c] !== "";
         playSound(wasCapture ? "capture" : "move");
+        const mv = variation.moves[step];
+        setLastNote({ san: mv?.san || "", note: mv?.note || "", byPlayer: true });
+        setShowNote(false);
         setSelected(null); setHintSq(null); setMsg("");
         const nextStep = step + 1;
         setStep(nextStep);
@@ -1278,13 +1293,61 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
 
       {/* Статус */}
       <div style={{
-        background: T.card2, borderRadius: 8, padding: "8px 14px",
-        color: msg ? T.wrong : T.sub, fontSize: 14, minHeight: 36,
-        display: "flex", alignItems: "center",
+        background: T.card2, borderRadius: 8, padding: "10px 14px",
+        fontSize: 14, minHeight: 44,
       }}>
-        {done
-          ? <span style={{ color: T.correct, fontWeight: 700 }}>🎉 Отлично! Вариант пройден!</span>
-          : msg || (isPlayerTurn ? "Ваш ход" : "Соперник думает…")}
+        {done ? (
+          <span style={{ color: T.correct, fontWeight: 700 }}>🎉 Отлично! Вариант пройден!</span>
+        ) : msg ? (
+          <span style={{ color: T.wrong }}>{msg}</span>
+        ) : lastNote?.byPlayer ? (
+          /* Игрок только что сделал правильный ход */
+          <div>
+            <div style={{ color: opening.color, fontWeight: 700, fontSize: 15 }}>
+              ✅ {lastNote.san}
+            </div>
+            {lastNote.note && (
+              <div style={{ color: T.text, fontSize: 13, marginTop: 4, lineHeight: 1.5 }}>
+                {lastNote.note}
+              </div>
+            )}
+          </div>
+        ) : !isPlayerTurn ? (
+          /* Ход соперника */
+          lastNote ? (
+            <div>
+              <span style={{ color: T.sub, fontWeight: 600 }}>Соперник: </span>
+              <span style={{ color: T.text, fontWeight: 600 }}>{lastNote.san}</span>
+              {lastNote.note && (
+                <span style={{ color: T.sub }}> — {lastNote.note}</span>
+              )}
+            </div>
+          ) : (
+            <span style={{ color: T.sub }}>Соперник думает…</span>
+          )
+        ) : showNote ? (
+          /* Показываем объяснение ожидаемого хода */
+          <div>
+            <div style={{ color: opening.color, fontWeight: 700, fontSize: 13, marginBottom: 3 }}>
+              📖 {variation.moves[step]?.san}
+            </div>
+            <div style={{ color: T.text, fontSize: 13, lineHeight: 1.5 }}>
+              {variation.moves[step]?.note || "Нет примечания."}
+            </div>
+          </div>
+        ) : (
+          /* Ждём хода игрока */
+          <span style={{ color: T.sub }}>
+            {(() => {
+              const next = positions[step + 1];
+              if (next?.mf) {
+                const piece = pos.board[next.mf[0]][next.mf[1]];
+                return `💡 ${pieceName(piece)} должна сделать ход`;
+              }
+              return "Ваш ход";
+            })()}
+          </span>
+        )}
       </div>
 
       {/* Доска */}
@@ -1303,11 +1366,21 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
       <div className="practice-btns">
         <button onClick={hint} disabled={done || !isPlayerTurn} style={{
           flex: 1, padding: "10px 0", borderRadius: 8, border: "none",
-          background: T.btn, color: T.text, cursor: "pointer", fontSize: 14,
+          background: T.btn, color: T.text, cursor: "pointer", fontSize: 13,
         }}>💡 Подсказка</button>
+        <button
+          onClick={() => setShowNote(v => !v)}
+          disabled={done || !isPlayerTurn}
+          style={{
+            flex: 1, padding: "10px 0", borderRadius: 8, border: "none",
+            background: showNote ? opening.color + "33" : T.btn,
+            color: showNote ? opening.color : T.text,
+            cursor: "pointer", fontSize: 13, fontWeight: showNote ? 600 : 400,
+          }}
+        >📖 Объяснение</button>
         <button onClick={reset} style={{
           flex: 1, padding: "10px 0", borderRadius: 8, border: "none",
-          background: T.btn, color: T.text, cursor: "pointer", fontSize: 14,
+          background: T.btn, color: T.text, cursor: "pointer", fontSize: 13,
         }}>🔄 Сначала</button>
       </div>
 
@@ -1468,7 +1541,6 @@ function OpeningDetail({ opening, progress, onProgress, onBack, theme: T }) {
   const TABS = [
     { id: "learn",    label: "📚 Изучение" },
     { id: "practice", label: "♟ Практика" },
-    { id: "quiz",     label: "📝 Тест" },
   ];
 
   return (
@@ -1557,12 +1629,7 @@ function OpeningDetail({ opening, progress, onProgress, onBack, theme: T }) {
                 onComplete={() => handleComplete("practice")} theme={T}
               />
             )}
-            {tab === "quiz" && (
-              <QuizMode
-                variation={variation} opening={opening}
-                onComplete={() => handleComplete("quiz")} theme={T}
-              />
-            )}
+            {/* QuizMode intentionally hidden */}
           </div>
         </div>
 
