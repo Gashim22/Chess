@@ -125,19 +125,25 @@ export function applyMove(board, san, col) {
 }
 
 export function buildPositions(moves) {
-  const positions = [{ board: initBoard(), mf: null, mt: null }];
+  const positions = [{ board: initBoard(), mf: null, mt: null, changed: [] }];
   let board = initBoard();
   for (const mv of moves) {
     const nb = applyMove(board, mv.san, mv.color);
     let mf = null, mt = null;
+    const changed = [];
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 8; c++) {
-        if (board[r][c] && !nb[r][c] && !mf) mf = [r, c];
-        if (nb[r][c] && (!board[r][c] || board[r][c][0] !== nb[r][c][0]) && !mt) mt = [r, c];
+        if (board[r][c] !== nb[r][c]) {
+          changed.push([r, c]);
+          // mf — первая клетка, откуда ушла фигура (для PracticeMode)
+          if (board[r][c] && !nb[r][c] && !mf) mf = [r, c];
+          // mt — первая клетка, куда пришла фигура (для PracticeMode)
+          if (nb[r][c] && (!board[r][c] || board[r][c][0] !== nb[r][c][0]) && !mt) mt = [r, c];
+        }
       }
     }
     board = nb;
-    positions.push({ board: board.map(r => [...r]), mf, mt });
+    positions.push({ board: board.map(r => [...r]), mf, mt, changed });
   }
   return positions;
 }
@@ -315,10 +321,9 @@ export function Board({ board, flipped, highlights = {}, onSquare, lastMoved, do
     if (highlights[key] === "selected") return "#4A90D9";
     if (highlights[key] === "hint")     return "#E67E22";
     const isLight = (r + c) % 2 === 0;
-    if (lastMoved && (
-      (lastMoved.mf && lastMoved.mf[0] === r && lastMoved.mf[1] === c) ||
-      (lastMoved.mt && lastMoved.mt[0] === r && lastMoved.mt[1] === c)
-    )) return isLight ? "#F6F669" : "#BACA44";
+    if (lastMoved?.changed?.some(([cr, cc]) => cr === r && cc === c)) {
+      return isLight ? "#F6F669" : "#BACA44";
+    }
     return isLight ? LIGHT : DARK;
   }
 
