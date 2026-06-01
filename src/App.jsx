@@ -1501,6 +1501,7 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
 
   function handleSquare(r, c) {
     if (!isPlayerTurn || done || autoRunning || animTimerRef.current) return;
+    setHint(false); // любой клик по доске сбрасывает подсказку
     const piece = pos.board[r][c];
 
     if (selected) {
@@ -1586,8 +1587,10 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
         fontSize: 14, minHeight: 44,
       }}>
         {done ? (
+          /* Вариант завершён */
           <span style={{ color: T.correct, fontWeight: 700 }}>🎉 Отлично! Вариант пройден!</span>
         ) : msg ? (
+          /* Сообщение об ошибке */
           <span style={{ color: T.wrong }}>{msg}</span>
         ) : lastNote?.byPlayer ? (
           /* Игрок только что сделал правильный ход */
@@ -1615,7 +1618,7 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
             <span style={{ color: T.sub }}>Соперник думает…</span>
           )
         ) : showNote ? (
-          /* Показываем объяснение ожидаемого хода */
+          /* Объяснение теоретического хода (кнопка «📖 Объяснение») */
           <div>
             <div style={{ color: opening.color, fontWeight: 700, fontSize: 13, marginBottom: 3 }}>
               📖 {variation.moves[step]?.san}
@@ -1624,8 +1627,8 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
               {variation.moves[step]?.note || "Нет примечания."}
             </div>
           </div>
-        ) : (
-          /* Ждём хода игрока */
+        ) : hint ? (
+          /* Подсказка — только после нажатия кнопки «💡 Подсказка» */
           <span style={{ color: T.sub }}>
             {(() => {
               const next = positions[step + 1];
@@ -1633,10 +1636,10 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
                 const piece = pos.board[next.mf[0]][next.mf[1]];
                 return `💡 ${pieceName(piece)} должна сделать ход`;
               }
-              return "Ваш ход";
+              return "💡 Ваш ход";
             })()}
           </span>
-        )}
+        ) : null /* Пусто — ждём хода игрока без подсказок */}
       </div>
 
       {/* Доска */}
