@@ -147,17 +147,36 @@ export function buildPositions(moves) {
     const nb = applyMove(board, mv.san, mv.color);
     let mf = null, mt = null;
     const changed = [];
+
+    // Собираем все изменённые клетки (для подсветки жёлтым)
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 8; c++) {
-        if (board[r][c] !== nb[r][c]) {
-          changed.push([r, c]);
-          // mf — первая клетка, откуда ушла фигура (для PracticeMode)
-          if (board[r][c] && !nb[r][c] && !mf) mf = [r, c];
-          // mt — первая клетка, куда пришла фигура (для PracticeMode)
-          if (nb[r][c] && (!board[r][c] || board[r][c][0] !== nb[r][c][0]) && !mt) mt = [r, c];
+        if (board[r][c] !== nb[r][c]) changed.push([r, c]);
+      }
+    }
+
+    // Специальная обработка рокировки: mf/mt — позиции короля
+    const cleanSan = mv.san.replace(/[+#!?]/g, "");
+    if (cleanSan === "O-O") {
+      const row = mv.color === "w" ? 7 : 0;
+      mf = [row, 4]; // король e1/e8
+      mt = [row, 6]; // король g1/g8
+    } else if (cleanSan === "O-O-O") {
+      const row = mv.color === "w" ? 7 : 0;
+      mf = [row, 4]; // король e1/e8
+      mt = [row, 2]; // король c1/c8
+    } else {
+      // Обычный ход: mf — откуда ушла фигура, mt — куда пришла
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (board[r][c] !== nb[r][c]) {
+            if (board[r][c] && !nb[r][c] && !mf) mf = [r, c];
+            if (nb[r][c] && (!board[r][c] || board[r][c][0] !== nb[r][c][0]) && !mt) mt = [r, c];
+          }
         }
       }
     }
+
     board = nb;
     positions.push({ board: board.map(r => [...r]), mf, mt, changed });
   }
