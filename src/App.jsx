@@ -66,6 +66,22 @@ function canMove(b, fr, fc, tr, tc, col, piece) {
   return false;
 }
 
+function getLegalMoves(board, row, col, color) {
+  const piece = board[row][col];
+  if (!piece || piece[0] !== color) return [];
+  const type = piece[1];
+  const moves = [];
+  for (let tr = 0; tr < 8; tr++) {
+    for (let tc = 0; tc < 8; tc++) {
+      if (tr === row && tc === col) continue;
+      if (canMove(board, row, col, tr, tc, color, type)) {
+        moves.push([tr, tc]);
+      }
+    }
+  }
+  return moves;
+}
+
 export function applyMove(board, san, col) {
   const b = board.map(r => [...r]);
   const m = san.replace(/[+#!?]/g, "");
@@ -304,7 +320,7 @@ function cellSize() {
   return Math.min(48, Math.floor((window.innerWidth - 28) / 8));
 }
 
-export function Board({ board, flipped, highlights = {}, onSquare, lastMoved, dotHints = [] }) {
+export function Board({ board, flipped, highlights = {}, onSquare, lastMoved, dotHints = [], legalMoves = [] }) {
   const [sz, setSz] = useState(cellSize);
 
   useEffect(() => {
@@ -327,7 +343,8 @@ export function Board({ board, flipped, highlights = {}, onSquare, lastMoved, do
     return isLight ? LIGHT : DARK;
   }
 
-  const dotSet = new Set(dotHints.map(([r,c]) => `${r},${c}`));
+  const dotSet   = new Set(dotHints.map(([r,c]) => `${r},${c}`));
+  const legalSet = new Set(legalMoves.map(([r,c]) => `${r},${c}`));
 
   const totalSize = sz * 8;
 
@@ -364,7 +381,8 @@ export function Board({ board, flipped, highlights = {}, onSquare, lastMoved, do
             cols.map((c, ci) => {
               const piece = board[r][c];
               const bg = squareBg(r, c);
-              const isDot = dotSet.has(`${r},${c}`);
+              const isDot    = dotSet.has(`${r},${c}`);
+              const isLegal  = legalSet.has(`${r},${c}`);
               return (
                 <div
                   key={`${r},${c}`}
@@ -378,6 +396,24 @@ export function Board({ board, flipped, highlights = {}, onSquare, lastMoved, do
                     boxSizing: "border-box",
                   }}
                 >
+                  {/* Все доступные ходы — пустая клетка */}
+                  {isLegal && !isDot && !piece && (
+                    <div style={{
+                      width: "33%", height: "33%", borderRadius: "50%",
+                      background: "rgba(0,0,0,0.2)", position: "absolute",
+                      top: "50%", left: "50%",
+                      transform: "translate(-50%,-50%)",
+                      pointerEvents: "none",
+                    }} />
+                  )}
+                  {/* Все доступные ходы — взятие фигуры соперника */}
+                  {isLegal && !isDot && piece && (
+                    <div style={{
+                      position: "absolute", inset: 0, borderRadius: "2px",
+                      background: "radial-gradient(transparent 55%, rgba(0,0,0,0.2) 55%)",
+                      pointerEvents: "none",
+                    }} />
+                  )}
                   {/* Точка на пустой клетке */}
                   {isDot && !piece && (
                     <div style={{
@@ -1186,6 +1222,8 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
   const [lastNote, setLastNote] = useState(null);
   // показывать ли note ожидаемого хода до его совершения
   const [showNote, setShowNote] = useState(false);
+  // все доступные ходы выбранной фигуры
+  const [availableMoves, setAvailableMoves] = useState([]);
 
   function pieceName(piece) {
     if (!piece) return "Фигура";
@@ -1214,7 +1252,7 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
 
   function reset() {
     setStep(0); setSelected(null); setMsg(""); setHintSq(null);
-    setDone(false); setLastNote(null); setShowNote(false);
+    setDone(false); setLastNote(null); setShowNote(false); setAvailableMoves([]);
   }
 
   function handleSquare(r, c) {
@@ -1222,33 +1260,42 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
     const piece = pos.board[r][c];
 
     if (selected) {
-      // Пробуем ход
       const next = positions[step + 1];
       const mf = next?.mf, mt = next?.mt;
+
       if (mf && mt &&
           selected[0] === mf[0] && selected[1] === mf[1] &&
           r === mt[0] && c === mt[1]) {
-        // Верно
+        // ✅ Верный ход по теории
         const wasCapture = positions[step].board[r][c] !== "";
         playSound(wasCapture ? "capture" : "move");
         const mv = variation.moves[step];
         setLastNote({ san: mv?.san || "", note: mv?.note || "", byPlayer: true });
         setShowNote(false);
-        setSelected(null); setHintSq(null); setMsg("");
+        setSelected(null); setHintSq(null); setMsg(""); setAvailableMoves([]);
         const nextStep = step + 1;
         setStep(nextStep);
         if (nextStep >= total) { setDone(true); }
       } else if (piece && piece[0] === playerColor) {
-        // Выбрали другую свою фигуру
-        setSelected([r, c]); setMsg("");
+        // Выбрали другую свою фигуру — обновляем доступные ходы
+        const moves = getLegalMoves(pos.board, r, c, playerColor);
+        setSelected([r, c]); setAvailableMoves(moves); setMsg("");
+      } else if (availableMoves.some(([mr, mc]) => mr === r && mc === c)) {
+        // ⚠️ Ход по правилам, но не по теории дебюта
+        playSound("wrong");
+        setMsg("Ход возможен по правилам, но не по теории дебюта! Правильный ход дебюта подсвечен оранжевым.");
+        if (mt) setHintSq(mt);
+        setSelected(null); setAvailableMoves([]);
       } else {
+        // ❌ Ход невозможен
         playSound("wrong");
         setMsg("Неверно! Попробуй ещё раз.");
-        setSelected(null);
+        setSelected(null); setAvailableMoves([]);
       }
     } else {
       if (piece && piece[0] === playerColor) {
-        setSelected([r, c]); setMsg("");
+        const moves = getLegalMoves(pos.board, r, c, playerColor);
+        setSelected([r, c]); setAvailableMoves(moves); setMsg("");
       }
     }
   }
@@ -1359,6 +1406,7 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
           onSquare={handleSquare}
           lastMoved={pos}
           dotHints={dotHints}
+          legalMoves={availableMoves}
         />
       </div>
 
