@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 
 // ═══════════════ ШАХМАТНЫЙ ДВИЖОК ═══════════════
 
@@ -339,14 +339,32 @@ function cellSize() {
   return Math.min(48, Math.floor((window.innerWidth - 28) / 8));
 }
 
-export function Board({ board, flipped, highlights = {}, onSquare, lastMoved, dotHints = [], legalMoves = [] }) {
+export function Board({ board, flipped, highlights = {}, onSquare, lastMoved, dotHints = [], legalMoves = [], animating = null, landingAt = null }) {
   const [sz, setSz] = useState(cellSize);
+  // animActive: false = piece sits at source (no translate), true = piece slides to target
+  const [animActive, setAnimActive] = useState(false);
+  const animRafRef = useRef(null);
 
   useEffect(() => {
     const handle = () => setSz(cellSize());
     window.addEventListener("resize", handle);
     return () => window.removeEventListener("resize", handle);
   }, []);
+
+  // Trigger CSS transition: render at source first, then apply target translate
+  useEffect(() => {
+    if (animRafRef.current) { cancelAnimationFrame(animRafRef.current); animRafRef.current = null; }
+    setAnimActive(false);
+    if (animating) {
+      animRafRef.current = requestAnimationFrame(() => {
+        animRafRef.current = requestAnimationFrame(() => {
+          setAnimActive(true);
+          animRafRef.current = null;
+        });
+      });
+    }
+    return () => { if (animRafRef.current) { cancelAnimationFrame(animRafRef.current); animRafRef.current = null; } };
+  }, [animating]);
 
   const rows = flipped ? [7,6,5,4,3,2,1,0] : [0,1,2,3,4,5,6,7];
   const cols = flipped ? [7,6,5,4,3,2,1,0] : [0,1,2,3,4,5,6,7];
@@ -454,9 +472,12 @@ export function Board({ board, flipped, highlights = {}, onSquare, lastMoved, do
                       pointerEvents: "none",
                     }} />
                   )}
-                  {/* Фигура */}
-                  {piece && (
-                    <div style={{ width: "100%", height: "100%", padding: sz * 0.04 + "px", boxSizing: "border-box" }}>
+                  {/* Фигура (скрываем на клетке-источнике во время анимации) */}
+                  {piece && !(animating && r === animating.fromRow && c === animating.fromCol) && (
+                    <div
+                      style={{ width: "100%", height: "100%", padding: sz * 0.04 + "px", boxSizing: "border-box" }}
+                      className={landingAt === `${r},${c}` ? "piece-land" : ""}
+                    >
                       <PieceSVG type={piece[1]} color={piece[0]} />
                     </div>
                   )}
@@ -464,6 +485,36 @@ export function Board({ board, flipped, highlights = {}, onSquare, lastMoved, do
               );
             })
           )}
+
+          {/* Анимированная фигура — скользит поверх доски */}
+          {animating && (() => {
+            const vc = (col) => flipped ? (7 - col) : col;
+            const vr = (row) => flipped ? (7 - row) : row;
+            const fromX = vc(animating.fromCol) * sz;
+            const fromY = vr(animating.fromRow) * sz;
+            const toX   = vc(animating.toCol)   * sz;
+            const toY   = vr(animating.toRow)   * sz;
+            const dx = toX - fromX;
+            const dy = toY - fromY;
+            return (
+              <div
+                key="anim-piece"
+                style={{
+                  position: "absolute",
+                  left: fromX, top: fromY,
+                  width: sz, height: sz,
+                  transform: animActive ? `translate(${dx}px,${dy}px)` : "translate(0,0)",
+                  transition: animActive ? "transform 180ms ease" : "none",
+                  zIndex: 10,
+                  pointerEvents: "none",
+                }}
+              >
+                <div style={{ width: "100%", height: "100%", padding: sz * 0.04 + "px", boxSizing: "border-box" }}>
+                  <PieceSVG type={animating.piece[1]} color={animating.piece[0]} />
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </div>
 
@@ -1247,11 +1298,42 @@ const THEMES = {
 
 function LearnMode({ opening, variation, positions, onComplete, theme: T }) {
   const [step, setStep] = useState(0);
+  const [animating, setAnimating] = useState(null);
+  const [landingAt, setLandingAt] = useState(null);
+  const animTimerRef = useRef(null);
+
   const total = positions.length - 1;
   const pct = total > 0 ? Math.round((step / total) * 100) : 100;
   const pos = positions[step];
   const move = step > 0 ? variation.moves[step - 1] : null;
   const flipped = opening.playAs === "black";
+
+  // Animate a single forward step; for jumps use setStep directly
+  function doMove(nextStep) {
+    if (nextStep < 0 || nextStep > total) return;
+    // Cancel in-flight animation immediately
+    if (animTimerRef.current) { clearTimeout(animTimerRef.current); animTimerRef.current = null; setAnimating(null); }
+    // Only animate single forward steps
+    if (nextStep === step + 1) {
+      const npos = positions[nextStep];
+      const ppos = positions[nextStep - 1];
+      if (npos?.mf && npos?.mt && ppos) {
+        const piece = ppos.board[npos.mf[0]][npos.mf[1]];
+        if (piece) {
+          setAnimating({ piece, fromRow: npos.mf[0], fromCol: npos.mf[1], toRow: npos.mt[0], toCol: npos.mt[1] });
+          animTimerRef.current = setTimeout(() => {
+            setAnimating(null);
+            setStep(nextStep);
+            setLandingAt(`${npos.mt[0]},${npos.mt[1]}`);
+            setTimeout(() => setLandingAt(null), 200);
+            animTimerRef.current = null;
+          }, 160);
+          return;
+        }
+      }
+    }
+    setStep(nextStep);
+  }
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -1272,6 +1354,8 @@ function LearnMode({ opening, variation, positions, onComplete, theme: T }) {
           highlights={{}}
           onSquare={null}
           dotHints={[]}
+          animating={animating}
+          landingAt={landingAt}
         />
       </div>
 
@@ -1292,10 +1376,10 @@ function LearnMode({ opening, variation, positions, onComplete, theme: T }) {
       {/* Кнопки навигации */}
       <div className="nav-btns">
         {[
-          { label: "⏮", action: () => setStep(0), disabled: step === 0 },
-          { label: "◀", action: () => setStep(s => Math.max(0, s - 1)), disabled: step === 0 },
-          { label: "▶", action: () => setStep(s => Math.min(total, s + 1)), disabled: step === total },
-          { label: "⏭", action: () => setStep(total), disabled: step === total },
+          { label: "⏮", action: () => { if (animTimerRef.current) { clearTimeout(animTimerRef.current); animTimerRef.current = null; setAnimating(null); } setStep(0); }, disabled: step === 0 },
+          { label: "◀", action: () => { if (animTimerRef.current) { clearTimeout(animTimerRef.current); animTimerRef.current = null; setAnimating(null); } setStep(s => Math.max(0, s - 1)); }, disabled: step === 0 },
+          { label: "▶", action: () => doMove(Math.min(total, step + 1)), disabled: step === total },
+          { label: "⏭", action: () => { if (animTimerRef.current) { clearTimeout(animTimerRef.current); animTimerRef.current = null; setAnimating(null); } setStep(total); }, disabled: step === total },
         ].map(({ label, action, disabled }) => (
           <button key={label} onClick={action} disabled={disabled} style={{
             width: 48, height: 40, borderRadius: 8, border: "none",
@@ -1311,7 +1395,7 @@ function LearnMode({ opening, variation, positions, onComplete, theme: T }) {
       <div style={{ background: T.card2, borderRadius: 10, padding: "10px 12px", maxHeight: 160, overflowY: "auto" }}>
         <div className="move-list">
           {variation.moves.map((m, i) => (
-            <button key={i} onClick={() => setStep(i + 1)} style={{
+            <button key={i} onClick={() => { if (animTimerRef.current) { clearTimeout(animTimerRef.current); animTimerRef.current = null; setAnimating(null); } setStep(i + 1); }} style={{
               padding: "3px 8px", borderRadius: 6, border: "none",
               background: step === i + 1 ? T.accent : T.btn,
               color: step === i + 1 ? "#fff" : T.sub,
@@ -1354,6 +1438,34 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
   const [showNote, setShowNote] = useState(false);
   // все доступные ходы выбранной фигуры
   const [availableMoves, setAvailableMoves] = useState([]);
+  // анимация скольжения фигуры
+  const [animating, setAnimating] = useState(null);
+  const [landingAt, setLandingAt] = useState(null);
+  const animTimerRef = useRef(null);
+
+  // Запустить анимацию перемещения, затем обновить step и вызвать callback
+  function doMove(nextStep, duration, onDone) {
+    if (animTimerRef.current) { clearTimeout(animTimerRef.current); animTimerRef.current = null; }
+    const npos = positions[nextStep];
+    const ppos = positions[nextStep - 1];
+    if (npos?.mf && npos?.mt && ppos) {
+      const piece = ppos.board[npos.mf[0]][npos.mf[1]];
+      if (piece) {
+        setAnimating({ piece, fromRow: npos.mf[0], fromCol: npos.mf[1], toRow: npos.mt[0], toCol: npos.mt[1] });
+        animTimerRef.current = setTimeout(() => {
+          setAnimating(null);
+          setStep(nextStep);
+          setLandingAt(`${npos.mt[0]},${npos.mt[1]}`);
+          setTimeout(() => setLandingAt(null), 200);
+          animTimerRef.current = null;
+          if (onDone) onDone(nextStep);
+        }, duration);
+        return;
+      }
+    }
+    setStep(nextStep);
+    if (onDone) onDone(nextStep);
+  }
 
   function pieceName(piece) {
     if (!piece) return "Фигура";
@@ -1371,22 +1483,24 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
     if (done || isPlayerTurn || step >= total) return;
     setAutoRunning(true);
     const mv = variation.moves[step];
+    const nextStep = step + 1;
     const id = setTimeout(() => {
       setLastNote({ san: mv?.san || "", note: mv?.note || "", byPlayer: false });
-      setStep(s => s + 1);
       playSound("move");
-      setAutoRunning(false);
+      doMove(nextStep, 200, () => setAutoRunning(false));
     }, 900);
-    return () => clearTimeout(id);
+    return () => { clearTimeout(id); if (animTimerRef.current) { clearTimeout(animTimerRef.current); animTimerRef.current = null; setAnimating(null); } };
   }, [step, isPlayerTurn, done, total]);
 
   function reset() {
+    if (animTimerRef.current) { clearTimeout(animTimerRef.current); animTimerRef.current = null; }
+    setAnimating(null); setLandingAt(null);
     setStep(0); setSelected(null); setMsg(""); setHintSq(null);
     setDone(false); setLastNote(null); setShowNote(false); setAvailableMoves([]);
   }
 
   function handleSquare(r, c) {
-    if (!isPlayerTurn || done || autoRunning) return;
+    if (!isPlayerTurn || done || autoRunning || animTimerRef.current) return;
     const piece = pos.board[r][c];
 
     if (selected) {
@@ -1404,8 +1518,7 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
         setShowNote(false);
         setSelected(null); setHintSq(null); setMsg(""); setAvailableMoves([]);
         const nextStep = step + 1;
-        setStep(nextStep);
-        if (nextStep >= total) { setDone(true); }
+        doMove(nextStep, 160, (ns) => { if (ns >= total) setDone(true); });
       } else if (piece && piece[0] === playerColor) {
         // Выбрали другую свою фигуру — обновляем доступные ходы
         const moves = getLegalMoves(pos.board, r, c, playerColor);
@@ -1537,6 +1650,8 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
           lastMoved={pos}
           dotHints={dotHints}
           legalMoves={availableMoves}
+          animating={animating}
+          landingAt={landingAt}
         />
       </div>
 
@@ -1878,8 +1993,16 @@ function Home({ progress, onSelect, theme: T }) {
 
 const APP_CSS = `
   /* ── Утилиты ── */
-  *, *::before, *::after { box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
   .app-root { min-height: 100vh; font-family: 'Inter', system-ui, sans-serif; }
+
+  /* ── Анимация приземления фигуры ── */
+  @keyframes pieceLand {
+    0%   { transform: scale(1.18); }
+    60%  { transform: scale(0.97); }
+    100% { transform: scale(1); }
+  }
+  .piece-land { animation: pieceLand 180ms ease-out; }
 
   /* ── Home: сетка дебютов ── */
   .opening-grid {
