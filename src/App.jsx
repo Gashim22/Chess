@@ -659,7 +659,7 @@ const OPENINGS = [
         ],
         quiz: [
           {q:"Почему Берлин — стена?", opts:["Нет смысла","Надёжная структура после размена ферзей","Случайно","Имя"], ans:1, exp:"После Qxd8 позиция черных почти неприступна."},
-          {q:"Кто popularизировал?", opts:["Фишер","Крамник — матч 2000","Таль","Карпов"], ans:1, exp:"Крамник выиграл матч у Каспарова 2000 через Берлин."},
+          {q:"Кто популяризировал Берлин?", opts:["Фишер","Крамник — матч 2000","Таль","Карпов"], ans:1, exp:"Крамник выиграл матч у Каспарова 2000 через Берлин."},
           {q:"Преимущество?", opts:["Острота","Надёжность, лёгкое уравнение","Атака","Мат"], ans:1, exp:"Лёгкое уравнение в надёжном эндшпиле."},
         ]
       },
@@ -732,8 +732,8 @@ const OPENINGS = [
   {
     id: "catalan", name: "Каталонское начало", emoji: "🏔️",
     playAs: "white", color: "#3498DB",
-    desc: "3.g3 Bg2 — каталонский слон давит на ферзевый фланг.",
-    idea: "Белые сочетают ферзевый гамбит с фианкетто слона на g2. Слон g2 давит по длинной диагонали a8-h1, создавая постоянное давление на ферзевый фланг чёрных. Каталон — любимый дебют Крамника и Карлсена в классических партиях.",
+    desc: "3.g3 Bg2 — Каталонский слон давит на ферзевый фланг.",
+    idea: "Белые сочетают Ферзевый гамбит с фианкетто слона на g2. Слон g2 давит по длинной диагонали a8-h1, создавая постоянное давление на ферзевый фланг чёрных. Каталонское начало — любимый дебют Крамника и Карлсена в классических партиях.",
     variations: [
       {
         id: "open", name: "Открытый (dxc4)", eco: "E04",
@@ -760,8 +760,8 @@ const OPENINGS = [
         ],
         quiz: [
           {q:"Каталонский слон?", opts:["Любой","Слон g2 — давит по a8-h1","c1 слон","Ферзь"], ans:1, exp:"Слон g2 давит на ферзевый фланг по длинной диагонали."},
-          {q:"dxc4 для черных?", opts:["Ошибка","Лишняя пешка c4","Слабость","Центр"], ans:1, exp:"Черные берут пешку — нужно её точно защищать."},
-          {q:"Кто popularизировал?", opts:["Алехин","Крамник и Карлсен","Таль","Фишер"], ans:1, exp:"Крамник и Карлсен — главные мастера каталона."},
+          {q:"dxc4 для черных?", opts:["Ошибка","Лишняя пешка c4","Слабость","Центр"], ans:1, exp:"Чёрные берут пешку — нужно её точно защищать."},
+          {q:"Кто популяризировал Каталон?", opts:["Алёхин","Крамник и Карлсен","Таль","Фишер"], ans:1, exp:"Крамник и Карлсен — главные мастера Каталонского начала."},
         ]
       },
       {
@@ -789,7 +789,7 @@ const OPENINGS = [
         ],
         quiz: [
           {q:"c6 — идея?", opts:["Ошибка","Надёжная защита без потери пешки","Атака","Ладья"], ans:1, exp:"c6 укрепляет d5, не отдаёт пешку c4."},
-          {q:"Закрытый для кого?", opts:["Тактиков","Позиционных — Петросян, Карпов","Всех","Начинающих"], ans:1, exp:"Позиционные игроки предпочитают закрытый каталон."},
+          {q:"Закрытый для кого?", opts:["Тактиков","Позиционных — Петросян, Карпов","Всех","Начинающих"], ans:1, exp:"Позиционные игроки предпочитают закрытый Каталон."},
           {q:"Слон g2 в закрытой позиции?", opts:["Бесполезен","Ждёт вскрытия — потом прорывается","Нет роли","Защита"], ans:1, exp:"Слон временно ограничен, но обретает силу при вскрытии."},
         ]
       },
@@ -825,7 +825,7 @@ const OPENINGS = [
           {san:"Nc6",color:"b",note:"Конь занимает c6 — ещё одна фигура нападает на пешку d4. Чёрные усиливают давление на центр. Слон g7 и оба коня давят на пешку d4 одновременно!"},
         ],
         quiz: [
-          {q:"Философия Грюнфельда?", opts:["Держать центр","⭐ Отдать — потом атаковать","Рокировка","Атака фланга"], ans:1, exp:"Черные сознательно уступают центр, чтобы атаковать его слоном g7 и ударами c5."},
+          {q:"Философия Грюнфельда?", opts:["Держать центр","⭐ Отдать — потом атаковать","Рокировка","Атака фланга"], ans:1, exp:"Чёрные сознательно уступают центр, чтобы атаковать его слоном g7 и ударами c5."},
           {q:"Роль слона g7?", opts:["Защита","⭐ Атакует центр по диагонали h8-a1","Нет роли","Ладья"], ans:1, exp:"Слон g7 — главное оружие Грюнфельда, давит на пешки c3, d4, e4."},
           {q:"После Nxc3 bxc3 у белых?", opts:["Ничего","⭐ Три центральные пешки c3+d4+e4","Слабость","Конь"], ans:1, exp:"Большой центр — и сила, и мишень для атаки черных."},
         ]
@@ -891,7 +891,7 @@ const OPENINGS = [
           {san:"Nd3",color:"w",note:"Конь занимает d3 — активная позиция. Отсюда он атакует коня f5 и поддерживает продвижение c5. Белые готовы к активным действиям на ферзевом фланге."},
         ],
         quiz: [
-          {q:"План черных в классике?", opts:["Ждать","⭐ Атака f5-f4 на королевском","Центр","Эндшпиль"], ans:1, exp:"Черные атакуют через f5-f4, белые отвечают через c5 на ферзевом фланге."},
+          {q:"План черных в классике?", opts:["Ждать","⭐ Атака f5-f4 на королевском","Центр","Эндшпиль"], ans:1, exp:"Чёрные атакуют через f5-f4, белые отвечают через c5 на ферзевом фланге."},
           {q:"Зачем e5?", opts:["Атака e4","⭐ Захват центра, база для f5","Слон","Защита"], ans:1, exp:"e5 создаёт форпост и плацдарм для атаки через f5-f4."},
           {q:"Каспаров и СЗИ?", opts:["Редко","⭐ Главное оружие за чёрных","Молодость","Никогда"], ans:1, exp:"Каспаров сделал Старо-Индийскую своим главным оружием за чёрных."},
         ]
@@ -932,7 +932,7 @@ const OPENINGS = [
     id: "english", name: "Английское начало", emoji: "🎩",
     playAs: "white", color: "#1ABC9C",
     desc: "1.c4 — фланговый дебют, гибкий контроль центра.",
-    idea: "Белые начинают с фланга, избегая прямого столкновения в центре. c4 контролирует d5 косвенно, сохраняя гибкость. Английское часто транспонирует в другие дебюты — ферзевый гамбит, нимцович. Ботвинник, Карпов и Крамник применяли его как универсальное оружие.",
+    idea: "Белые начинают с фланга, избегая прямого столкновения в центре. c4 контролирует d5 косвенно, сохраняя гибкость. Английское часто транспонирует в другие дебюты — Ферзевый гамбит, Нимцович. Ботвинник, Карпов и Крамник применяли его как универсальное оружие.",
     variations: [
       {
         id: "symmetric", name: "Симметричный вариант", eco: "A30",
@@ -1121,7 +1121,7 @@ const OPENINGS = [
         quiz: [
           {q:"Зачем 4.Qc2?", opts:["Ошибка","⭐ Избежать сдвоенных пешек после Bxc3","Атака","Ферзь"], ans:1, exp:"Qc2 защищает коня c3: если Bxc3, то Qxc3 — нет сдвоенных пешек."},
           {q:"Ответ чёрных на Qc2?", opts:["Нет идеи","⭐ O-O, затем Bxc3 и d5","e5","c5"], ans:1, exp:"Чёрные рокируются, потом разменивают слона и захватывают центр через d5."},
-          {q:"Кто popularизировал Нимцович?", opts:["Алёхин","⭐ Арон Нимцович, новатор теории","Капабланка","Ботвинник"], ans:1, exp:"Арон Нимцович изобрёл этот дебют как часть гиперсовременной концепции."},
+          {q:"Кто популяризировал Нимцовича?", opts:["Алёхин","⭐ Арон Нимцович, новатор теории","Капабланка","Ботвинник"], ans:1, exp:"Арон Нимцович изобрёл этот дебют как часть гиперсовременной концепции."},
         ]
       },
     ]
@@ -1429,7 +1429,7 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
   const [step, setStep] = useState(0);
   const [selected, setSelected] = useState(null);
   const [msg, setMsg] = useState("");
-  const [hintSq, setHintSq] = useState(null);
+  const [hint, setHint] = useState(false);
   const [done, setDone] = useState(false);
   const [autoRunning, setAutoRunning] = useState(false);
   // { san, note, byPlayer } — объяснение последнего хода
@@ -1487,7 +1487,7 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
     const id = setTimeout(() => {
       setLastNote({ san: mv?.san || "", note: mv?.note || "", byPlayer: false });
       playSound("move");
-      doMove(nextStep, 200, () => setAutoRunning(false));
+      doMove(nextStep, 200, () => { setAutoRunning(false); setHint(false); });
     }, 900);
     return () => { clearTimeout(id); if (animTimerRef.current) { clearTimeout(animTimerRef.current); animTimerRef.current = null; setAnimating(null); } };
   }, [step, isPlayerTurn, done, total]);
@@ -1495,7 +1495,7 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
   function reset() {
     if (animTimerRef.current) { clearTimeout(animTimerRef.current); animTimerRef.current = null; }
     setAnimating(null); setLandingAt(null);
-    setStep(0); setSelected(null); setMsg(""); setHintSq(null);
+    setStep(0); setSelected(null); setMsg(""); setHint(false);
     setDone(false); setLastNote(null); setShowNote(false); setAvailableMoves([]);
   }
 
@@ -1516,7 +1516,7 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
         const mv = variation.moves[step];
         setLastNote({ san: mv?.san || "", note: mv?.note || "", byPlayer: true });
         setShowNote(false);
-        setSelected(null); setHintSq(null); setMsg(""); setAvailableMoves([]);
+        setSelected(null); setHint(false); setMsg(""); setAvailableMoves([]);
         const nextStep = step + 1;
         doMove(nextStep, 160, (ns) => { if (ns >= total) setDone(true); });
       } else if (piece && piece[0] === playerColor) {
@@ -1526,8 +1526,7 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
       } else if (availableMoves.some(([mr, mc]) => mr === r && mc === c)) {
         // ⚠️ Ход по правилам, но не по теории дебюта
         playSound("wrong");
-        setMsg("Ход возможен по правилам, но не по теории дебюта! Правильный ход дебюта подсвечен оранжевым.");
-        if (mt) setHintSq(mt);
+        setMsg("Ход возможен по правилам, но не по теории дебюта! Нажми «💡 Подсказка» чтобы увидеть правильный ход.");
         setSelected(null); setAvailableMoves([]);
       } else {
         // ❌ Ход невозможен
@@ -1543,20 +1542,22 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
     }
   }
 
-  function hint() {
+  function showHint() {
     if (!isPlayerTurn || done) return;
-    const next = positions[step + 1];
-    if (next?.mf) setHintSq(next.mf);
+    setHint(true);
   }
 
-  // Подсветка
+  // Подсветка: оранжевый на правильной фигуре — только при hint===true
   const highlights = {};
   if (selected) highlights[`${selected[0]},${selected[1]}`] = "selected";
-  if (hintSq) highlights[`${hintSq[0]},${hintSq[1]}`] = "hint";
+  if (hint && step + 1 <= total) {
+    const next = positions[step + 1];
+    if (next?.mf) highlights[`${next.mf[0]},${next.mf[1]}`] = "hint";
+  }
 
-  // Точки на возможный ход
+  // Точки на целевую клетку — только при hint===true И правильная фигура выбрана
   const dotHints = (() => {
-    if (!isPlayerTurn || done) return [];
+    if (!isPlayerTurn || done || !hint) return [];
     const next = positions[step + 1];
     if (!next?.mf || !next?.mt) return [];
     if (!selected) return [];
@@ -1565,10 +1566,8 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
     if (sr === mfr && sc === mfc) {
       // Правильная фигура выбрана — показываем куда идти
       return [next.mt];
-    } else {
-      // Неправильная фигура — показываем правильную
-      return [next.mf];
     }
+    return [];
   })();
 
   return (
@@ -1657,7 +1656,7 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
 
       {/* Кнопки */}
       <div className="practice-btns">
-        <button onClick={hint} disabled={done || !isPlayerTurn} style={{
+        <button onClick={showHint} disabled={done || !isPlayerTurn} style={{
           flex: 1, padding: "10px 0", borderRadius: 8, border: "none",
           background: T.btn, color: T.text, cursor: "pointer", fontSize: 13,
         }}>💡 Подсказка</button>
