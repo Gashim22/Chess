@@ -378,15 +378,24 @@ export function Board({ board, flipped, highlights = {}, onSquare, lastMoved, do
                     boxSizing: "border-box",
                   }}
                 >
-                  {/* Точка-подсказка */}
+                  {/* Точка на пустой клетке */}
                   {isDot && !piece && (
                     <div style={{
                       position: "absolute",
                       top: "50%", left: "50%",
                       transform: "translate(-50%,-50%)",
-                      width: sz * 0.28, height: sz * 0.28,
+                      width: sz * 0.32, height: sz * 0.32,
                       borderRadius: "50%",
-                      background: "rgba(0,0,0,0.18)",
+                      background: "rgba(0,0,0,0.25)",
+                      pointerEvents: "none",
+                    }} />
+                  )}
+                  {/* Кольцо на занятой клетке (взятие) */}
+                  {isDot && piece && (
+                    <div style={{
+                      position: "absolute", inset: "3px",
+                      border: "4px solid rgba(0,0,0,0.25)",
+                      borderRadius: "50%",
                       pointerEvents: "none",
                     }} />
                   )}
@@ -1240,6 +1249,23 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
   if (selected) highlights[`${selected[0]},${selected[1]}`] = "selected";
   if (hintSq) highlights[`${hintSq[0]},${hintSq[1]}`] = "hint";
 
+  // Точки на возможный ход
+  const dotHints = (() => {
+    if (!isPlayerTurn || done) return [];
+    const next = positions[step + 1];
+    if (!next?.mf || !next?.mt) return [];
+    if (!selected) return [];
+    const [sr, sc] = selected;
+    const [mfr, mfc] = next.mf;
+    if (sr === mfr && sc === mfc) {
+      // Правильная фигура выбрана — показываем куда идти
+      return [next.mt];
+    } else {
+      // Неправильная фигура — показываем правильную
+      return [next.mf];
+    }
+  })();
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       {/* Прогресс */}
@@ -1269,7 +1295,7 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
           highlights={highlights}
           onSquare={handleSquare}
           lastMoved={pos}
-          dotHints={[]}
+          dotHints={dotHints}
         />
       </div>
 
