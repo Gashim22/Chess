@@ -1444,14 +1444,9 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
 
   const [step, setStep] = useState(0);
   const [selected, setSelected] = useState(null);
-  const [msg, setMsg] = useState("");
   const [hint, setHint] = useState(false);
   const [done, setDone] = useState(false);
   const [autoRunning, setAutoRunning] = useState(false);
-  // { san, note, byPlayer } — объяснение последнего хода
-  const [lastNote, setLastNote] = useState(null);
-  // показывать ли note ожидаемого хода до его совершения
-  const [showNote, setShowNote] = useState(false);
   // все доступные ходы выбранной фигуры
   const [availableMoves, setAvailableMoves] = useState([]);
   // анимация скольжения фигуры
@@ -1483,11 +1478,6 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
     if (onDone) onDone(nextStep);
   }
 
-  function pieceName(piece) {
-    if (!piece) return "Фигура";
-    return { p: "Пешка", r: "Ладья", n: "Конь", b: "Слон", q: "Ферзь", k: "Король" }[piece[1]] || "Фигура";
-  }
-
   const pos = positions[step];
 
   // Чей ход сейчас
@@ -1501,7 +1491,6 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
     const mv = variation.moves[step];
     const nextStep = step + 1;
     const id = setTimeout(() => {
-      setLastNote({ san: mv?.san || "", note: mv?.note || "", byPlayer: false });
       playSound("move");
       doMove(nextStep, 200, () => { setAutoRunning(false); setHint(false); });
     }, 900);
@@ -1511,8 +1500,8 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
   function reset() {
     if (animTimerRef.current) { clearTimeout(animTimerRef.current); animTimerRef.current = null; }
     setAnimating(null); setLandingAt(null);
-    setStep(0); setSelected(null); setMsg(""); setHint(false);
-    setDone(false); setLastNote(null); setShowNote(false); setAvailableMoves([]);
+    setStep(0); setSelected(null); setHint(false);
+    setDone(false); setAvailableMoves([]);
   }
 
   function handleSquare(r, c) {
@@ -1530,31 +1519,26 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
         // ✅ Верный ход по теории
         const wasCapture = positions[step].board[r][c] !== "";
         playSound(wasCapture ? "capture" : "move");
-        const mv = variation.moves[step];
-        setLastNote({ san: mv?.san || "", note: mv?.note || "", byPlayer: true });
-        setShowNote(false);
-        setSelected(null); setHint(false); setMsg(""); setAvailableMoves([]);
+        setSelected(null); setHint(false); setAvailableMoves([]);
         const nextStep = step + 1;
         doMove(nextStep, 160, (ns) => { if (ns >= total) setDone(true); });
       } else if (piece && piece[0] === playerColor) {
         // Выбрали другую свою фигуру — обновляем доступные ходы
         const moves = getLegalMoves(pos.board, r, c, playerColor);
-        setSelected([r, c]); setAvailableMoves(moves); setMsg("");
+        setSelected([r, c]); setAvailableMoves(moves);
       } else if (availableMoves.some(([mr, mc]) => mr === r && mc === c)) {
         // ⚠️ Ход по правилам, но не по теории дебюта
         playSound("wrong");
-        setMsg("Ход возможен по правилам, но не по теории дебюта! Нажми «💡 Подсказка» чтобы увидеть правильный ход.");
         setSelected(null); setAvailableMoves([]);
       } else {
         // ❌ Ход невозможен
         playSound("wrong");
-        setMsg("Неверно! Попробуй ещё раз.");
         setSelected(null); setAvailableMoves([]);
       }
     } else {
       if (piece && piece[0] === playerColor) {
         const moves = getLegalMoves(pos.board, r, c, playerColor);
-        setSelected([r, c]); setAvailableMoves(moves); setMsg("");
+        setSelected([r, c]); setAvailableMoves(moves);
       }
     }
   }
@@ -1603,49 +1587,12 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
         fontSize: 14, minHeight: 44,
       }}>
         {done ? (
-          /* Вариант завершён */
           <span style={{ color: T.correct, fontWeight: 700 }}>🎉 Отлично! Вариант пройден!</span>
-        ) : msg ? (
-          /* Сообщение об ошибке */
-          <span style={{ color: T.wrong }}>{msg}</span>
-        ) : lastNote?.byPlayer ? (
-          /* Игрок только что сделал правильный ход */
-          <div>
-            <div style={{ color: opening.color, fontWeight: 700, fontSize: 15 }}>
-              ✅ {lastNote.san}
-            </div>
-            {lastNote.note && (
-              <div style={{ color: T.text, fontSize: 13, marginTop: 4, lineHeight: 1.5 }}>
-                {lastNote.note}
-              </div>
-            )}
-          </div>
-        ) : !isPlayerTurn ? (
-          /* Ход соперника — блок пустой */
-          null
-        ) : showNote ? (
-          /* Объяснение теоретического хода (кнопка «📖 Объяснение») */
-          <div>
-            <div style={{ color: opening.color, fontWeight: 700, fontSize: 13, marginBottom: 3 }}>
-              📖 {variation.moves[step]?.san}
-            </div>
-            <div style={{ color: T.text, fontSize: 13, lineHeight: 1.5 }}>
-              {variation.moves[step]?.note || "Нет примечания."}
-            </div>
-          </div>
         ) : hint ? (
-          /* Подсказка — только после нажатия кнопки «💡 Подсказка» */
           <span style={{ color: T.sub }}>
-            {(() => {
-              const next = positions[step + 1];
-              if (next?.mf) {
-                const piece = pos.board[next.mf[0]][next.mf[1]];
-                return `💡 ${pieceName(piece)} должна сделать ход`;
-              }
-              return "💡 Ваш ход";
-            })()}
+            {`Подсказка: сделайте ход ${variation.moves[step]?.san || ""}`}
           </span>
-        ) : null /* Пусто — ждём хода игрока без подсказок */}
+        ) : null}
       </div>
 
       {/* Доска */}
@@ -1669,17 +1616,7 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
           flex: 1, padding: "10px 0", borderRadius: 8, border: "none",
           background: T.btn, color: T.text, cursor: "pointer", fontSize: 13,
         }}>💡 Подсказка</button>
-        <button
-          onClick={() => setShowNote(v => !v)}
-          disabled={done || !isPlayerTurn}
-          style={{
-            flex: 1, padding: "10px 0", borderRadius: 8, border: "none",
-            background: showNote ? opening.color + "33" : T.btn,
-            color: showNote ? opening.color : T.text,
-            cursor: "pointer", fontSize: 13, fontWeight: showNote ? 600 : 400,
-          }}
-        >📖 Объяснение</button>
-        <button onClick={reset} style={{
+<button onClick={reset} style={{
           flex: 1, padding: "10px 0", borderRadius: 8, border: "none",
           background: T.btn, color: T.text, cursor: "pointer", fontSize: 13,
         }}>🔄 Сначала</button>
