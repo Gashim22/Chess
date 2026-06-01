@@ -79,6 +79,22 @@ function getLegalMoves(board, row, col, color) {
       }
     }
   }
+  // Рокировка для короля
+  if (type === "k") {
+    const r = color === "w" ? 7 : 0;
+    // Короткая O-O: король на e, ладья на h, f и g пусты
+    if (row === r && col === 4 &&
+        board[r][7] === color + "r" &&
+        !board[r][5] && !board[r][6]) {
+      moves.push([r, 6]);
+    }
+    // Длинная O-O-O: король на e, ладья на a, b/c/d пусты
+    if (row === r && col === 4 &&
+        board[r][0] === color + "r" &&
+        !board[r][1] && !board[r][2] && !board[r][3]) {
+      moves.push([r, 2]);
+    }
+  }
   return moves;
 }
 
@@ -1605,18 +1621,8 @@ function PracticeMode({ opening, variation, positions, onComplete, theme: T }) {
             )}
           </div>
         ) : !isPlayerTurn ? (
-          /* Ход соперника */
-          lastNote ? (
-            <div>
-              <span style={{ color: T.sub, fontWeight: 600 }}>Соперник: </span>
-              <span style={{ color: T.text, fontWeight: 600 }}>{lastNote.san}</span>
-              {lastNote.note && (
-                <span style={{ color: T.sub }}> — {lastNote.note}</span>
-              )}
-            </div>
-          ) : (
-            <span style={{ color: T.sub }}>Соперник думает…</span>
-          )
+          /* Ход соперника — блок пустой */
+          null
         ) : showNote ? (
           /* Объяснение теоретического хода (кнопка «📖 Объяснение») */
           <div>
