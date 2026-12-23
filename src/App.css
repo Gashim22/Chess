@@ -95,3 +95,10 @@ h2{font-size:21px}
 .catalog details{border-bottom:1px solid var(--line)}
 .catalog summary{cursor:pointer;padding:15px 0;font-weight:600}
 .catalog details button{width:100%;display:flex;justify-content:space-between;text-align:left;gap:8px;margin-bottom:5px}
+.unit-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.unit-title button{font-size:21px;padding:5px;width:44px;flex-shrink:0}
+.chapter{margin-bottom:14px}
+.chapter summary,.panel summary{cursor:pointer;color:var(--accent);padding:10px 0}
+.catalog details small{flex-shrink:0;max-width:35%;align-self:center}
+.catalog .feature{margin-top:24px}
+@media(max-width:780px){.chapter{max-width:490px;margin:0 auto 12px}}

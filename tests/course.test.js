@@ -21,3 +21,14 @@ for(const [id,,example,...tasks] of course)test(id,()=>{
     if(id==='castle' && Array.isArray(answer))assert.ok(!new Chess(position.fen).moves().includes('O-O'))
   }
 })
+
+import { calculation } from '../src/calculation.js'
+for(const [id,,example,...tasks] of calculation)test(id,()=>{
+  diagram(example[0])
+  for(const [source,,answer] of tasks){
+    const position=diagram(source)
+    const result=solution(position,answer)
+    assert.equal(result.san,answer)
+    if(answer.endsWith('#'))assert.ok(new Chess(result.fen).isCheckmate())
+  }
+})

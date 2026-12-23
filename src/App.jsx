@@ -1,4 +1,4 @@
-import { Contents, Unit } from './Course'
+import { Contents, Unit, ChapterTasks } from './Course.jsx'
 import { Strategy } from './Strategy'
 import { plans } from './plans'
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
@@ -16,13 +16,14 @@ function isDone(state,o,v) {
   return l && p
 }
 
-function Catalog({state,open,lesson}) {
+function Catalog({state,open,save,lesson}) {
   const [filter,setFilter]=useState('all')
   const [query,search]=useState('')
   const list=OPENINGS.filter(o=>(filter==='all'||o.playAs===filter) &&
     [o.name,...o.variations.flatMap(v=>[v.name,v.eco])].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   const completed=OPENINGS.flatMap(o=>o.variations.filter(v=>isDone(state,o,v))).length
   return <main className="catalog">
+    <Contents book={state.book} open={open} save={save}/>
     <div className="feature">
       <div><span className="eyebrow">Интерактивный урок · 5 мин</span>
       <h1>Французская защита</h1>
@@ -30,7 +31,7 @@ function Catalog({state,open,lesson}) {
       <button className="primary" onClick={lesson}>{state.book.lesson?.step===12?'Повторить урок':state.book.lesson?.step?'Продолжить урок':'Начать урок'} →</button></div>
       <div className="art" aria-hidden="true"><PieceSVG type="n" color="w"/></div>
     </div>
-    <Contents book={state.book} open={open}/>
+
     <div className="row"><h2>Дебюты</h2><span>{completed} из {OPENINGS.reduce((n,o)=>n+o.variations.length,0)} вариантов пройдено</span></div>
     <div className="row filters"><div className="tabs">{[['all','Все'],['white','За белых'],['black','За чёрных']].map(([value,label])=><button key={value} aria-pressed={filter===value} onClick={()=>setFilter(value)}>{label}</button>)}</div>
     <input type="search" placeholder="Дебют, вариант или ECO" aria-label="Найти дебют" value={query} onChange={e=>search(e.target.value)}/></div>
@@ -107,7 +108,7 @@ function Line({o,v,practice,positions,complete,sound,animate,switchMode,nextLine
     </section>
   </div>
 }
-function Opening({o,state,save,sound,animate}){
+function Opening({o,state,save,sound,animate,open}){
   const [index,choose]=useState(0)
   const [practice,toggle]=useState(false)
   const v=o.variations[index]
@@ -123,6 +124,7 @@ function Opening({o,state,save,sound,animate}){
       <div className="tabs"><button aria-pressed={!practice} onClick={()=>toggle(false)}>Изучение{flags.l?' ✓':''}</button>
       <button aria-pressed={practice} onClick={()=>toggle(true)}>Практика{flags.p?' ✓':''}</button></div>
     </div>
+    <ChapterTasks chapter={o} open={open}/>
     <Line key={v.id+practice} {...{o,v,practice,positions,complete,sound,animate,flags}} switchMode={()=>toggle(true)} nextLine={()=>pick((index+1)%o.variations.length)}/>
   </main>
 }
@@ -146,10 +148,10 @@ export default function App(){
       <button className="settings" onClick={()=>settings.current.showModal()} aria-label="Настройки">⚙</button>
     </header>
     {(state.error||state.pending)&&<div role="alert">{state.error} {state.pending&&'Изменения не сохранены. '}{state.pending&&!state.blocked&&<button onClick={()=>save({})}>Повторить запись</button>} <button onClick={()=>backup(state)}>Скачать копию</button></div>}
-    {!page?<Catalog state={state} open={open} lesson={()=>{if(state.book.lesson?.step===12)save({lesson:{step:0,completed:true}});open('lesson')}}/>:page==='lesson'?
+    {!page?<Catalog save={save} state={state} open={open} lesson={()=>{if(state.book.lesson?.step===12)save({lesson:{step:0,completed:true}});open('lesson')}}/>:page==='lesson'?
       <main><Lesson saved={state.book.lesson} save={lesson=>save({lesson})} {...{sound,animate,back}}/></main>:
       page.unit?<main><Unit unit={page.unit} showScotch={()=>open({...OPENINGS.find(o=>o.id==='scotch'),returnTo:page})} book={state.book} {...{save,sound,animate,back}}/></main>:
-      <Opening o={page} {...{state,save,sound,animate}}/>}
+      <Opening open={open} o={page} {...{state,save,sound,animate}}/>}
     <dialog ref={settings} aria-label="Настройки">
       <div className="row"><h2>Настройки</h2><button aria-label="Закрыть" onClick={()=>settings.current.close()}>×</button></div>
       {[[dark,'dark','Тёмная тема'],[audio,'audio','Звуки'],[animate,'animate','Анимации']].map(([value,id,label])=>
