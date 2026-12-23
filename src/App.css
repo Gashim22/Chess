@@ -1,9 +1,9 @@
-.app{--bg:#f4f3ed;--surface:#fffefa;--soft:#e6e9e1;--ink:#172e29;--muted:#54665d;--line:#d6dbd2;--accent:#185c48;--on:#fff;min-height:100dvh;background:var(--bg);color:var(--ink);padding:0 20px 36px}
+.app{--bg:#f7f3e8;--surface:#fffdf6;--soft:#ece7d9;--ink:#1d382e;--muted:#5e665b;--line:#d7cfbb;--accent:#204c3e;--on:#fffbef;--gold:#875d2b;min-height:100dvh;background:var(--bg);color:var(--ink);padding:0 20px 36px}
 .night{--bg:#131c1b;--surface:#1d2a28;--soft:#2c3b38;--ink:#f7f5ea;--muted:#b3c1b9;--line:#354541;--accent:#adddc0;--on:#152c22;color-scheme:dark}
 main,header,[role=alert]{max-width:1080px;margin:auto}
 header,.row,.actions,.tabs,.entry,label{display:flex;align-items:center;gap:10px}
 header{height:74px;border-bottom:1px solid var(--line);margin-bottom:20px}
-header strong{font-size:19px;letter-spacing:-.4px}
+header strong{font:italic 24px/1.1 Georgia,serif;letter-spacing:-.6px}
 .brand,.icon{width:40px;height:40px;flex-shrink:0}
 button,select,input{border-radius:10px;min-height:44px;background:var(--soft);padding:10px 16px;font-weight:600;font-size:15px}
 button:disabled:not(.sq){opacity:.5}
@@ -11,13 +11,13 @@ button:not(.sq):hover:not(:disabled){filter:brightness(1.09)}
 header button{font-size:21px;padding:0;width:44px;flex-shrink:0}
 .settings{margin-left:auto}
 .row{justify-content:space-between;margin:18px 0;color:var(--muted);font-size:14px}
-h2{font-size:24px;line-height:1.2;color:var(--ink);letter-spacing:-.6px}
+h2{font:normal 29px/1.13 Georgia,serif;letter-spacing:-.7px;color:var(--ink)}
 .feature{background:#154c40;color:#fff9e9;padding:32px 38px;border-radius:20px;position:relative;overflow:hidden;isolation:isolate;margin:26px 0 32px}
 .feature .eyebrow{color:#c0e1ce}
 .feature p{color:#d8e5de}
 .feature .primary{background:#ffdf9e;color:#29271c;margin-top:22px}
-.art{position:absolute;width:240px;right:9%;bottom:-28px;transform:rotate(-9deg);z-index:-1}
-.art:before{content:'';position:absolute;inset:-50%;background:repeating-conic-gradient(#ffffff09 0 25%,transparent 0 50%) 0 0/126px 126px}
+.art{position:absolute;width:249px;right:9%;bottom:-18px;z-index:-1}
+.art:before{content:'';position:absolute;inset:-1%;border-radius:50%;border:1px solid #ebc98280;box-shadow:0 0 0 6px #164134,0 0 0 7px #ebc98250,0 0 0 35px #ffffff04,0 0 0 36px #ebc98229;z-index:-1}
 h1{font:500 clamp(31px,4vw,48px)/1.15 Georgia,serif;margin:12px 0 8px;letter-spacing:-1px}
 .eyebrow{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:1.25px;text-transform:uppercase}
 .tabs{gap:4px;padding:4px;background:var(--soft);border-radius:12px}
@@ -33,14 +33,14 @@ input[type=search]{width:280px;font-weight:400}
 .icon{padding:4px;background:#a6bda8;border-radius:10px}
 .count{margin-left:auto;white-space:nowrap}
 .workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,38%);align-items:start;gap:28px}
-.boardbox{width:min(100%,max(350px,100dvh - 195px));margin:auto}
+.boardbox{width:min(100%,max(350px,100dvh - 195px));margin:0 auto}
 .board{aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);position:relative;user-select:none;container-type:inline-size;border-radius:8px;overflow:hidden;box-shadow:0 4px 16px #0001}
 .board.active{touch-action:none}
 .sq{position:relative;border-radius:0;padding:0;min-height:0;min-width:0;display:grid;place-items:center;outline-offset:-3px}
-.light{background:#f2ebd5;color:#456a57}
-.dark{background:#779986;color:#fff6dd}
-.sq.last{box-shadow:inset 0 0 0 100px #f4d34677}
-.sq.selected,.sq.mark{background:#f2b565}
+.light{background-color:#efe3c9;color:#476153}
+.dark{background-color:#789582;color:#fff9e8}
+.sq.last{box-shadow:inset 0 0 0 100px #fbc34877}
+.sq.selected,.sq.mark{background-color:#edb75c;box-shadow:inset 0 0 0 2px #98601e}
 .sq small{position:absolute;top:2%;left:5%;font-size:2cqw;pointer-events:none}
 .sq .file{inset:auto 5% 2% auto}
 .piece{position:absolute;inset:4%;pointer-events:none}
@@ -71,7 +71,7 @@ input[type=checkbox]{width:22px;accent-color:#478069}
 @media(max-width:780px){
 .app{padding:0 12px 24px}
 header{height:58px;margin-bottom:12px}
-header strong{font-size:16px}
+header strong{font-size:18px}
 .row{margin:12px 0;font-size:13px}
 .workspace{display:flex;flex-direction:column;gap:12px}
 .boardbox{width:min(100%,490px)}
@@ -85,7 +85,7 @@ h2{font-size:21px}
 .entry strong{font-size:15px}
 .tabs button{font-size:14px;padding:6px 9px}
 .feature{padding:20px;margin:16px 0 24px}
-.art{opacity:.23;right:-30px;width:175px}
+.art{right:-6px;width:39%;bottom:10px}
 .eyebrow{font-size:11px}
 .panel p{font-size:15px}
 }
@@ -94,11 +94,53 @@ h2{font-size:21px}
 .strategy strong{display:block;color:var(--accent)}
 .catalog details{border-bottom:1px solid var(--line)}
 .catalog summary{cursor:pointer;padding:15px 0;font-weight:600}
-.catalog details button{width:100%;display:flex;justify-content:space-between;text-align:left;gap:8px;margin-bottom:5px}
+.catalog details button{width:100%;display:flex;justify-content:space-between;text-align:left;gap:8px;align-items:center;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:14px 4px}
 .unit-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .unit-title button{font-size:21px;padding:5px;width:44px;flex-shrink:0}
 .chapter{margin-bottom:14px}
 .chapter summary,.panel summary{cursor:pointer;color:var(--accent);padding:10px 0}
 .catalog details small{flex-shrink:0;max-width:35%;align-self:center}
-.catalog .feature{margin-top:24px}
+.catalog .feature{margin-top:16px}
 @media(max-width:780px){.chapter{max-width:490px;margin:0 auto 12px}}
+.night{--gold:#e4c389}
+.carving{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 1px #21180955)}
+.brand{border-radius:50%;background:#204739;padding:3px;border:1px solid #b49b69}
+header button,.unit-title button{display:grid;place-items:center;background:transparent;border:1px solid var(--line);border-radius:50%}
+.unit-title button{color:var(--gold)}
+.unit-title button[aria-pressed=true]{background:var(--soft)}
+.feature{background:radial-gradient(ellipse at 82% 55%,#42715a,transparent 50%),linear-gradient(112deg,#112f28,#1c4939);border-radius:10px;box-shadow:inset 0 0 0 6px #173a30,inset 0 0 0 7px #d1b27577}
+.feature .eyebrow{color:#ebd1a2}
+.feature .primary{background:#f8eaca;color:#1c392f;border-radius:6px}
+.art .carving{filter:drop-shadow(6px 12px 10px #061f1caf)}
+.catalog details{counter-reset:lesson}
+.catalog details button:before{counter-increment:lesson;content:counter(lesson,decimal-leading-zero);font:italic 17px Georgia;color:var(--gold);margin-right:4px}
+.catalog details button span{flex:1}
+.catalog details button small{color:var(--muted);font-weight:500}
+.catalog summary{color:var(--accent)}
+.catalog summary::marker,.chapter summary::marker,.panel summary::marker{color:var(--gold)}
+.board{border-radius:3px;box-shadow:0 0 0 2px #493726,0 0 0 3px #be9f60,0 0 0 5px #284031,0 10px 24px #37270f26}
+.boardbox{padding:5px}
+.sq{background-image:url('./grain.svg');background-size:320px 260px}
+.sq:nth-child(3n){background-position:63% 28%}
+.sq:nth-child(5n){background-position:28% 80%}
+.sq small{font-size:2.22cqw;line-height:1;font-weight:650}
+.dot{inset:36%;background:#203c31a8;box-shadow:0 0 0 1px #f4edce88}
+.ring{inset:1%;border:4px solid #95481ec9}
+.panel{box-shadow:0 6px 20px #49320b07;border-radius:9px}
+.panel .eyebrow{color:var(--gold);font-size:11px}
+.unit-title{border-bottom:1px solid var(--line);padding-bottom:12px}
+.unit-title + p,.unit-title + details + p{font:21px/1.36 Georgia,serif}
+.panel .actions button,.primary{border-radius:6px}
+.panel .actions button:first-child:last-child:not(.primary):not(:disabled){background:var(--accent);color:var(--on)}
+@media(hover:hover){.catalog details button:hover{background:var(--soft)}.board.active .sq:hover{outline:2px solid #faf3cfac}}
+@media(max-width:780px){
+  .feature{padding:25px 22px}
+  .feature h1{max-width:70%;font-size:clamp(25px,7vw,34px)}
+  .feature p{max-width:65%;font-size:14px}
+  .feature .eyebrow{font-size:10px}
+  .feature .primary{margin-top:16px}
+  .unit-title + p,.unit-title + details + p{font-size:19px}
+  .panel h2{font-size:23px}
+  .catalog details button{font-size:14px}
+  .panel{padding:15px}
+}

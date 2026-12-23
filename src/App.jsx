@@ -23,7 +23,6 @@ function Catalog({state,open,save,lesson}) {
     [o.name,...o.variations.flatMap(v=>[v.name,v.eco])].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   const completed=OPENINGS.flatMap(o=>o.variations.filter(v=>isDone(state,o,v))).length
   return <main className="catalog">
-    <Contents book={state.book} open={open} save={save}/>
     <div className="feature">
       <div><span className="eyebrow">Интерактивный урок · 5 мин</span>
       <h1>Французская защита</h1>
@@ -32,6 +31,7 @@ function Catalog({state,open,save,lesson}) {
       <div className="art" aria-hidden="true"><PieceSVG type="n" color="w"/></div>
     </div>
 
+    <Contents book={state.book} open={open} save={save}/>
     <div className="row"><h2>Дебюты</h2><span>{completed} из {OPENINGS.reduce((n,o)=>n+o.variations.length,0)} вариантов пройдено</span></div>
     <div className="row filters"><div className="tabs">{[['all','Все'],['white','За белых'],['black','За чёрных']].map(([value,label])=><button key={value} aria-pressed={filter===value} onClick={()=>setFilter(value)}>{label}</button>)}</div>
     <input type="search" placeholder="Дебют, вариант или ECO" aria-label="Найти дебют" value={query} onChange={e=>search(e.target.value)}/></div>
@@ -134,7 +134,7 @@ export default function App(){
   const latest=useRef(state)
   const [page,open]=useState(null)
   const settings=useRef(null)
-  const {dark=true,animate=true,audio=true}=state.book
+  const {dark=false,animate=true,audio=true}=state.book
   const save=useCallback(patch=>{
     latest.current=saveProgress(latest.current,patch)
     set(latest.current)
@@ -144,8 +144,8 @@ export default function App(){
   return <div className={'app '+(dark?'night':'day')+(animate?'':' still')}>
     <header>
       {page?<button onClick={back} aria-label="К учебнику">←</button>:<span className="brand"><PieceSVG type="n" color="w"/></span>}
-      <strong>{page?.name || (page?'Урок · Французская защита':'Шахматный учебник')}</strong>
-      <button className="settings" onClick={()=>settings.current.showModal()} aria-label="Настройки">⚙</button>
+      <strong>{page?.unit?'Шахматный практикум':page?.name || (page?'Урок · Французская защита':'Шахматный учебник')}</strong>
+      <button className="settings" onClick={()=>settings.current.showModal()} aria-label="Настройки"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 7h5m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button>
     </header>
     {(state.error||state.pending)&&<div role="alert">{state.error} {state.pending&&'Изменения не сохранены. '}{state.pending&&!state.blocked&&<button onClick={()=>save({})}>Повторить запись</button>} <button onClick={()=>backup(state)}>Скачать копию</button></div>}
     {!page?<Catalog save={save} state={state} open={open} lesson={()=>{if(state.book.lesson?.step===12)save({lesson:{step:0,completed:true}});open('lesson')}}/>:page==='lesson'?

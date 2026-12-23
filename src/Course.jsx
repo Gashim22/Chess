@@ -95,7 +95,7 @@ export function Unit({unit,showScotch,book,save,sound,animate,back}){
       {saved.done&&<strong>Урок пройден {saved.assisted?'с помощью':'самостоятельно'}</strong>}
       {saved.done&&saved.due&&<p>Следующее повторение — {new Date(saved.due).toLocaleDateString('ru-RU')}.</p>}
       <div className="actions">
-        {active?<button disabled={saved.hint} onClick={()=>update({hint:true,assisted:true,message:''})}>Подсказка</button>:
+        {active?<button className="primary" disabled={saved.hint} onClick={()=>update({hint:true,assisted:true,message:''})}>Подсказка</button>:
           saved.done?<button className="primary" onClick={back}>Назад</button>:
           <button className="primary" onClick={()=>update({step:step+1,solved:false,hint:false,message:''})}>{step?'Далее':'Попробовать'}</button>}
         {saved.done&&unit==='scotch'&&<button onClick={showScotch}>Шотландская партия →</button>}
