@@ -1,3 +1,6 @@
+import { Contents, Unit } from './Course'
+import { Strategy } from './Strategy'
+import { plans } from './plans'
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { OPENINGS } from './openings'
 import { buildPositions } from './chess'
@@ -27,6 +30,7 @@ function Catalog({state,open,lesson}) {
       <button className="primary" onClick={lesson}>{state.book.lesson?.step===12?'Повторить урок':state.book.lesson?.step?'Продолжить урок':'Начать урок'} →</button></div>
       <div className="art" aria-hidden="true"><PieceSVG type="n" color="w"/></div>
     </div>
+    <Contents book={state.book} open={open}/>
     <div className="row"><h2>Дебюты</h2><span>{completed} из {OPENINGS.reduce((n,o)=>n+o.variations.length,0)} вариантов пройдено</span></div>
     <div className="row filters"><div className="tabs">{[['all','Все'],['white','За белых'],['black','За чёрных']].map(([value,label])=><button key={value} aria-pressed={filter===value} onClick={()=>setFilter(value)}>{label}</button>)}</div>
     <input type="search" placeholder="Дебют, вариант или ECO" aria-label="Найти дебют" value={query} onChange={e=>search(e.target.value)}/></div>
@@ -78,6 +82,7 @@ function Line({o,v,practice,positions,complete,sound,animate,switchMode,nextLine
     window.addEventListener('keydown',handle)
     return ()=>window.removeEventListener('keydown',handle)
   },[practice,step,next])
+  const strategy=!next&&<Strategy plan={plans[o.id+'/'+v.id]} black={black} position={pos}/>
   const text=!next?'Вариант пройден':mine?'Твой ход':'Ход соперника'
   return <div className="workspace">
     <div className="boardbox"><Board key={round+'-'+step} position={pos} black={black} animate={animate}
@@ -91,11 +96,12 @@ function Line({o,v,practice,positions,complete,sound,animate,switchMode,nextLine
       </div>
       {hint&&next&&<p>Сыграй {next.san}</p>}
       <p role="status">{message}</p>
-      {!next&&<p>Практика завершена. {flags.l?'Вариант зачтён.':'Для полного зачёта заверши изучение.'}</p>}</>:
+      {!next&&<p>Практика завершена. {flags.l?'Вариант зачтён.':'Для полного зачёта заверши изучение.'}</p>}{strategy}</>:
       <><h2>{step?Math.ceil(step/2)+(step%2?'. ':'… ')+pos.san:'Начальная позиция'}</h2>
       <div className="actions nav">{[['В начало','«',0],['Назад','‹',step-1],['Вперёд','›',step+1],['В конец','»',v.moves.length]].map(([label,mark,to])=>
         <button key={label} aria-label={label} disabled={to===step||!positions[to]} onClick={()=>go(to)}>{mark}</button>)}</div>
       <p>{step?v.moves[step-1].note.replace(/^⭐\s*/,''):o.idea}</p>
+      {strategy}
       <div className="moves">{positions.slice(1).map((p,i)=><button key={i} aria-pressed={i+1===step} onClick={()=>go(i+1)}>{i%2===0?(i/2+1)+'. ':''}{p.san}</button>)}</div>
       {!next&&<button className="primary" onClick={()=>{complete('l');switchMode()}}>Завершить и перейти к практике →</button>}</>}
     </section>
@@ -132,7 +138,7 @@ export default function App(){
     set(latest.current)
   },[])
   const sound=useCallback(kind=>{if(audio)playSound(kind)},[audio])
-  const back=()=>open(null)
+  const back=()=>open(page?.returnTo||null)
   return <div className={'app '+(dark?'night':'day')+(animate?'':' still')}>
     <header>
       {page?<button onClick={back} aria-label="К учебнику">←</button>:<span className="brand"><PieceSVG type="n" color="w"/></span>}
@@ -142,6 +148,7 @@ export default function App(){
     {(state.error||state.pending)&&<div role="alert">{state.error} {state.pending&&'Изменения не сохранены. '}{state.pending&&!state.blocked&&<button onClick={()=>save({})}>Повторить запись</button>} <button onClick={()=>backup(state)}>Скачать копию</button></div>}
     {!page?<Catalog state={state} open={open} lesson={()=>{if(state.book.lesson?.step===12)save({lesson:{step:0,completed:true}});open('lesson')}}/>:page==='lesson'?
       <main><Lesson saved={state.book.lesson} save={lesson=>save({lesson})} {...{sound,animate,back}}/></main>:
+      page.unit?<main><Unit unit={page.unit} showScotch={()=>open({...OPENINGS.find(o=>o.id==='scotch'),returnTo:page})} book={state.book} {...{save,sound,animate,back}}/></main>:
       <Opening o={page} {...{state,save,sound,animate}}/>}
     <dialog ref={settings} aria-label="Настройки">
       <div className="row"><h2>Настройки</h2><button aria-label="Закрыть" onClick={()=>settings.current.close()}>×</button></div>

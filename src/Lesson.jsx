@@ -1,3 +1,4 @@
+import { Strategy } from './Strategy'
 import { Board } from './Board'
 import { buildPositions } from './chess'
 
@@ -61,6 +62,11 @@ export function Lesson({ saved = {}, save, sound, animate, back }) {
       <span className="eyebrow">Французская защита · {step + 1} из {steps.length}</span>
       <h2>{title}</h2>
       <p>{text}</p>
+      {step===last&&<Strategy black position={position} plan={[
+        'Обе пешки с линии e ушли. После рокировки по этой линии смогут работать ладьи.',
+        'Начни с Nf3, чтобы защитить d4. Выведи слона f1, рокируй и присмотрись к Re1.',
+        'Ответь на Nf3 ходом …Nf6, чтобы поддержать d5. После …Bd6 и рокировки проверь, можно ли оспорить линию e ходом …Re8.'
+      ]}/>}
       <div aria-live="polite">
         {hint > 0 && <p>{hints[hint - 1]}</p>}
         {saved.message && <p>{saved.message}</p>}
