@@ -144,3 +144,7 @@ header button,.unit-title button{display:grid;place-items:center;background:tran
   .catalog details button{font-size:14px}
   .panel{padding:15px}
 }
+.practice .boardbox .nav{margin-top:14px}
+.practice .panel a{color:var(--accent);text-underline-offset:3px}
+.practice .actions [aria-pressed=true]{color:var(--on);background:var(--accent)}
+@media(min-width:781px){.practice .boardbox{position:sticky;top:10px}}
