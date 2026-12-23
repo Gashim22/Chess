@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Chess } from 'chess.js'
-import { units, sections, prepare, solvedPatch, restart, key } from '../src/practice.js'
+import { units, sections, tasksFor, prepare, solvedPatch, restart, key } from '../src/practice.js'
 import { OPENINGS } from '../src/openings.js'
 import { plans } from '../src/plans.js'
 import { buildPositions } from '../src/chess.js'
@@ -15,10 +15,19 @@ test('all final diagrams have plans for both sides', () => {
 })
 test('practice syllabus and stable chapter links', () => {
   assert.equal(new Set(units.map((u) => u.id)).size, units.length)
-  assert.equal(sections[0][1].length, 10)
-  for (const name of ['scotch', 'french', 'english', 'pirc']) {
-    assert.equal(sections[0][1].filter((x) => x.id.startsWith(name + '-')).length, 2)
-  }
+  assert.deepEqual(
+    sections.map(([name]) => name),
+    ['Дебют', 'Миттельшпиль', 'Эндшпиль'],
+  )
+  const home = sections.flatMap(([, items]) => items.map((x) => x.id))
+  const chapters = new Set(
+    OPENINGS.flatMap((o) => o.variations.flatMap((v) => tasksFor(o.id, v.id).map((x) => x.id))),
+  )
+  assert.equal(home.filter((id) => chapters.has(id)).length, 0)
+  assert.equal(home.length + chapters.size, units.length)
+  assert.equal(sections[1][1].filter((x) => ['00iQC', '01UPC'].includes(x.game)).length, 2)
+  assert.ok(tasksFor('french', 'winawer').some((x) => x.game === '08tNo'))
+  assert.ok(!tasksFor('french', 'tarrasch').some((x) => x.game === '08tNo'))
   assert.equal(units.filter((u) => u.game).length, 27)
   assert.equal(units.filter((u) => prepare(u).decisions.some((d) => d.branch)).length, 4)
 })

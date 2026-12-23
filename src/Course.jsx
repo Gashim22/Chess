@@ -1,3 +1,4 @@
+import { origins } from './origins'
 import { Board } from './Board'
 import { useState, useMemo, useRef } from 'react'
 import { sections as syllabus, units, prepare, key, restart, solvedPatch } from './practice.js'
@@ -20,14 +21,13 @@ export function Contents({ book, open, save }) {
       {sections.map(
         ([name, items], i) =>
           items.length > 0 && (
-            <details key={name} open={i === 2}>
+            <details key={name}>
               <summary>
                 {name}
-                {i !== 2 &&
-                  ' · ' +
-                    (i === 0
-                      ? items.length
-                      : items.filter(({ id }) => book[key(id)]?.completed).length + '/' + items.length)}
+                {' · ' +
+                  (i === 0
+                    ? items.length
+                    : items.filter(({ id }) => book[key(id)]?.completed).length + '/' + items.length)}
               </summary>
               {items.map(({ id, name: title }) => {
                 const progress = book[key(id)]
@@ -60,24 +60,6 @@ export function Contents({ book, open, save }) {
           ),
       )}
     </>
-  )
-}
-
-export function ChapterTasks({ chapter, open }) {
-  const tasks = syllabus[0][1].filter(({ id }) => id.startsWith(chapter.id + '-'))
-  return (
-    tasks.length > 0 && (
-      <details className="chapter">
-        <summary>Проверить расчёт · {tasks.length} задания</summary>
-        <div className="actions">
-          {tasks.map(({ id: unit, name }) => (
-            <button key={unit} onClick={() => open({ unit, name, returnTo: chapter })}>
-              {name}
-            </button>
-          ))}
-        </div>
-      </details>
-    )
   )
 }
 
@@ -190,10 +172,10 @@ function Practice({ item, showScotch, book, save, sound, animate, back }) {
             </p>
           </details>
         )}
-        {!game && (
+        {(!game || origins[game]) && (
           <details>
             <summary>Как возникла позиция</summary>
-            <p>{item.start}</p>
+            <p>{origins[game] ? origins[game] + ' ' + item.start : item.start}</p>
           </details>
         )}
         {!step ? (
@@ -271,7 +253,7 @@ function Practice({ item, showScotch, book, save, sound, animate, back }) {
               {step ? (decisions[step]?.branch ? 'Вторая защита' : 'Ответ соперника') : 'Попробовать'}
             </button>
           )}
-          {saved.done && id === 'scotch' && <button onClick={showScotch}>Шотландская партия →</button>}
+          {saved.done && showScotch && id === 'scotch' && <button onClick={showScotch}>Шотландская партия →</button>}
           {step > 0 && (
             <button
               onClick={() => {

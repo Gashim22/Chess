@@ -1,7 +1,8 @@
 import { buildPositions } from './chess.js'
 import { games } from './practiceGames.js'
 import { course, groups } from './course.js'
-import { calculation } from './calculation.js'
+import { challenges } from './challenges.js'
+import { routes } from './routes.js'
 import { strategyPractice } from './strategyPractice.js'
 
 function puzzle([id, name, game, prompt, hint, why, compare]) {
@@ -9,17 +10,27 @@ function puzzle([id, name, game, prompt, hint, why, compare]) {
   const [start, ...moves] = sequence.split(' ')
   return { id, name, game, url, fen, start, line: moves.join(' '), other, reply, prompt, hint, why, compare }
 }
-export const sections = [
-  ['Расчёт', calculation.map(puzzle)],
-  ...groups.map((label, i) => [
-    label,
-    [
-      ...strategyPractice.filter((x) => x.group === i),
-      ...course.slice(i * 5, i === 2 ? undefined : i * 5 + 5).map(puzzle),
-    ],
-  ]),
-]
-export const units = sections.flatMap(([, items]) => items)
+const migrated = challenges.map(puzzle)
+const lessons = course.map(puzzle)
+export const units = [...migrated, ...lessons, ...strategyPractice].map((item) => {
+  const route = routes[item.id]
+  return route ? { ...item, name: route[2] } : item
+})
+export const sections = groups.map((label, i) => [
+  label,
+  units.filter((item) => {
+    if (routes[item.id]) return false
+    if (migrated.some((x) => x.id === item.id)) return i === 1
+    const index = lessons.findIndex((x) => x.id === item.id)
+    return (item.group ?? Math.min(2, Math.floor(index / 5))) === i
+  }),
+])
+export function tasksFor(opening, variation) {
+  return units.filter(({ id }) => {
+    const route = routes[id]
+    return route && route[0] === opening && (!route[1] || route[1] === variation)
+  })
+}
 
 export function positions(sequence, fen) {
   const first = fen?.split(' ')[1] === 'b' ? 1 : 0

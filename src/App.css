@@ -112,8 +112,6 @@ header button,.unit-title button{display:grid;place-items:center;background:tran
 .feature .eyebrow{color:#ebd1a2}
 .feature .primary{background:#f8eaca;color:#1c392f;border-radius:6px}
 .art .carving{filter:drop-shadow(6px 12px 10px #061f1caf)}
-.catalog details{counter-reset:lesson}
-.catalog details button:before{counter-increment:lesson;content:counter(lesson,decimal-leading-zero);font:italic 17px Georgia;color:var(--gold);margin-right:4px}
 .catalog details button span{flex:1}
 .catalog details button small{color:var(--muted);font-weight:500}
 .catalog summary{color:var(--accent)}
@@ -148,3 +146,7 @@ header button,.unit-title button{display:grid;place-items:center;background:tran
 .practice .panel a{color:var(--accent);text-underline-offset:3px}
 .practice .actions [aria-pressed=true]{color:var(--on);background:var(--accent)}
 @media(min-width:781px){.practice .boardbox{position:sticky;top:10px}}
+.chapter-tabs{max-width:490px;margin:0 auto 15px}
+.controls select{min-width:0}
+.panel>a{color:var(--accent);text-underline-offset:3px}
+@media(min-width:781px){.controls select:first-child{max-width:60%}}
