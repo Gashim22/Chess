@@ -12,6 +12,7 @@ import { PieceSVG } from './PieceSVG'
 import { Lesson } from './Lesson'
 import { readProgress, saveProgress, result, backup } from './progress'
 import { playSound } from './sound'
+import { Restore } from './Restore'
 import './App.css'
 
 const Chapter = lazy(() => import('./Chapter.jsx'))
@@ -380,6 +381,7 @@ export default function App() {
   const latest = useRef(state)
   const [page, open] = useState(null)
   const settings = useRef(null)
+  const [restoring, enableRestore] = useState(false)
   const { dark = false, animate = true, audio = true } = state.book
   const save = useCallback((patch) => {
     latest.current = saveProgress(latest.current, patch)
@@ -409,7 +411,7 @@ export default function App() {
             ? 'Шахматный практикум'
             : page?.name || (page ? 'Урок · Французская защита' : 'Шахматный учебник')}
         </strong>
-        <button className="settings" onClick={() => settings.current.showModal()} aria-label="Настройки">
+        <button className="settings" onClick={() => { enableRestore(true); settings.current.showModal() }} aria-label="Настройки">
           <svg
             aria-hidden="true"
             width="22"
@@ -467,7 +469,7 @@ export default function App() {
       ) : (
         <Opening open={open} o={page} {...{ state, save, sound, animate }} />
       )}
-      <dialog ref={settings} aria-label="Настройки">
+      <dialog onClose={() => enableRestore(false)} ref={settings} aria-label="Настройки">
         <div className="row">
           <h2>Настройки</h2>
           <button aria-label="Закрыть" onClick={() => settings.current.close()}>
@@ -485,6 +487,11 @@ export default function App() {
           </label>
         ))}
         <button onClick={() => backup(state)}>Скачать копию прогресса</button>
+        {restoring && !state.pending && !state.error && <Restore onRestore={(next) => {
+          latest.current = next
+          set(next)
+          open(null)
+        }} />}
       </dialog>
     </div>
   )

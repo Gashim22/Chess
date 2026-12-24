@@ -150,3 +150,4 @@ header button,.unit-title button{display:grid;place-items:center;background:tran
 .controls select{min-width:0}
 .panel>a{color:var(--accent);text-underline-offset:3px}
 @media(min-width:781px){.controls select:first-child{max-width:60%}}
+.restore{margin-top:10px}.restore [role=status]:not(:empty){margin-top:12px;line-height:1.45}

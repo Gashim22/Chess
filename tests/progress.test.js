@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readProgress, result, saveProgress } from '../src/progress.js';
+import { snapshot, previewBackup, applyBackup, readProgress, result, saveProgress } from '../src/progress.js';
 
 const oldKey = 'chess_v1';
 const key = 'chess_book_v2';
@@ -88,4 +88,54 @@ test('Нечитаемый v2 блокирует перезапись, стар�
     assert.deepEqual(result(pending, 'spanish', 'closed'), { q: true, p: true });
     assert.equal(store.getItem(key), raw);
   }
+});
+
+test('Переносит старые отметки, настройки, закладки и практику без повторной записи', t => {
+  const practiceState = {step:2, completed:true, solved:true, done:true, interval:1, due:123456};
+  storage(t, {[oldKey]:JSON.stringify({spanish:{closed:{l:true,q:true}}})});
+  const state = saveProgress(saveProgress(readProgress(),practice),{
+    dark:true, lesson:{step:4}, practice_v3_scotch:practiceState, star_scotch:true
+  });
+  const file = JSON.stringify(snapshot(state));
+  const destination = storage(t);
+  const preview = previewBackup(file);
+  assert.equal(destination.getItem(key),null);
+  const restored = applyBackup(preview);
+  assert.deepEqual(restored,readProgress());
+  assert.deepEqual(result(restored,'spanish','closed'),{p:true,l:true,q:true});
+  assert.deepEqual(restored.book.practice_v3_scotch,practiceState);
+  assert.equal(restored.book.star_scotch,true);
+  assert.equal(restored.book.lesson.step,4);
+  assert.equal(restored.book.dark,true);
+  assert.equal(destination.getItem(oldKey),null);
+  destination.setItem = () => assert.fail('Повторная запись');
+  const again = previewBackup(file);
+  assert.equal(again.added,0);
+  applyBackup(again);
+});
+
+test('Старая копия v2 дополняет отметки и сохраняет местный шаг при конфликте', t => {
+  storage(t,{[key]:JSON.stringify({lesson:{step:8},lines:{'a/b':{p:true}}})});
+  const preview = previewBackup(JSON.stringify({version:2,session:{
+    lesson:{step:2},lines:{'a/b':{l:true}}, unknown:'archive'
+  }}));
+  assert.equal(preview.conflicts,1);
+  assert.equal(preview.skipped,1);
+  assert.deepEqual(applyBackup(preview).book,{lesson:{step:8},lines:{'a/b':{p:true,l:true}}});
+});
+
+test('Ошибки формата и записи, изменения в другой вкладке не меняют данные', t => {
+  const store = storage(t);
+  for (const session of [{lesson:{step:13}}, {dark:1}, {practice_v3_a:{message:{}}}, {lines:{'a/b':{l:1}}}]) {
+    assert.throws(()=>previewBackup(JSON.stringify({version:2,session})));
+  }
+  for (const bad of ['{','[]','{"version":3,"session":{}}']) assert.throws(()=>previewBackup(bad));
+  const preview = previewBackup('{"version":2,"session":{"audio":false}}');
+  const write = store.setItem;
+  store.setItem = () => { throw new Error('QuotaExceededError'); };
+  assert.throws(()=>applyBackup(preview),/записать/);
+  assert.equal(store.getItem(key),null);
+  write(key,'{"dark":true}');
+  assert.throws(()=>applyBackup(preview),/изменились/);
+  assert.equal(store.getItem(key),'{"dark":true}');
 });
