@@ -105,6 +105,7 @@ const Square = memo(function Square({
     <button
       data-square={index}
       disabled={!active}
+      aria-pressed={active ? selected : undefined}
       className={[
         'sq',
         (r + c) % 2 ? 'dark' : 'light',
@@ -118,7 +119,7 @@ const Square = memo(function Square({
         label +
         (piece ? ' ' + names[piece[1]] + ' (' + (piece[0] === 'w' ? 'белые' : 'чёрные') + ')' : '') +
         (checked ? ' шах' : '') +
-        (controlled ? ' под контролем' : '')
+        (controlled ? ' под контролем' : '') + (legal ? ' доступный ход' : '') + (last ? ' последний ход' : '')
       }
     >
       {legal && <i className={piece ? 'ring' : 'dot'} />}

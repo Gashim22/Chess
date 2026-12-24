@@ -38,6 +38,8 @@ try {
     assert.equal((await get()).primary_white, 'scotch/classical')
     await btn('Сделать основным')
     await p.reload()
+    await p.locator('.personal').waitFor()
+    await p.goBack()
     await p.locator('.personal-link').click()
     await btn('Тренировать репертуар')
     await check()

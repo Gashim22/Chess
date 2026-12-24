@@ -194,7 +194,11 @@ function Repair({ page, book, save, sound, animate, back }) {
         {answer ? (
           <>
             <h2>Верно · {answer.next.san}</h2>
-            <p>{answer.row ? answer.row.v.moves[answer.i].note.replace(/^⭐\s*/, '') : answer.unit.why}</p>
+            <p>
+              {answer.row
+                ? answer.row.v.moves[answer.i].note.replace(/^⭐\s*/, '')
+                : 'План всей комбинации. ' + answer.unit.why}
+            </p>
             {priorMove(first) && <p>Раньше ты сыграл {priorMove(first)}.</p>}
             <p>
               {message || help
@@ -396,8 +400,9 @@ function Compare({ page, book, open, save, sound, animate, back }) {
 }
 export default function Insights(props) {
   const { page } = props
-  if (page.position) return <Repair {...props} />
-  if (page.pair) return <Compare key={page.pair + page.i + page.mode} {...props} />
+  if (page.position) return <Repair key={page.position} {...props} />
+  if (page.pair && pairs.some((x) => x.id === page.pair))
+    return <Compare key={page.pair + page.i + page.mode} {...props} />
   if (page.lab) return <Lab {...props} />
   return <Progress {...props} />
 }

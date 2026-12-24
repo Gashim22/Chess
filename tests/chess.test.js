@@ -81,3 +81,36 @@ test('Все четыре превращения сохраняют выбран
     assert.equal(after.board[0][0], 'w' + piece.toLowerCase());
   }
 });
+
+test('Длинная рокировка переносит обе фигуры, ход через шах запрещён', () => {
+  const [,after]=buildPositions(sequence('O-O-O'),'4k3/8/8/8/8/8/8/R3K3 w Q - 0 1')
+  assert.deepEqual(after.board[7].slice(0,5),['','','wk','wr',''])
+  assert.equal(after.changed.length,4)
+  assert.throws(()=>buildPositions(sequence('O-O-O'),'3rk3/8/8/8/8/8/8/R3K3 w Q - 0 1'))
+})
+
+test('Взятие на проходе не должно открыть горизонталь на своего короля', () => {
+  const [p]=buildPositions([],'4k3/8/8/r4pPK/8/8/8/8 w - f6 0 2')
+  assert.equal(hasMove(p,[3,6],[2,5]),false)
+})
+
+test('Двойной шах допускает только ходы короля',()=>{
+  const fen='4k3/8/8/8/1b6/8/4r3/R3K3 w - - 1 8'
+  const [pos]=buildPositions([],fen)
+  assert(pos.check)
+  assert.equal(new Chess(fen).attackers('e1','b').length,2)
+  assert.deepEqual(getLegalMoves(pos,7,0,'w'),[])
+  assert(getLegalMoves(pos,7,4,'w').length)
+})
+
+test('Пат, мат, недостаток материала, 50 ходов и повторение различаются',()=>{
+  const stalemate=new Chess('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1')
+  assert(stalemate.isStalemate() && !stalemate.inCheck())
+  const mate=buildPositions(sequence('f3 e5 g4 Qh4#')).at(-1)
+  assert(mate.check && new Chess(mate.fen).isCheckmate())
+  assert(new Chess('7k/8/6K1/8/8/8/8/8 w - - 0 1').isInsufficientMaterial())
+  assert(new Chess('7k/8/6K1/8/8/8/R7/8 w - - 100 70').isDrawByFiftyMoves())
+  const g=new Chess()
+  g.loadPgn('1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 Ng8')
+  assert(g.isThreefoldRepetition())
+})

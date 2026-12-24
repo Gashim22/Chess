@@ -41,7 +41,11 @@ function Playback({ seq, step, jump }) {
       <div className="moves">
         {seq.slice(1).map((p, i) => (
           <button key={i} aria-pressed={i + 1 === step} onClick={() => jump(i + 1)}>
-            {p.fen.split(' ')[1] === 'b' ? p.fen.split(' ')[5] + '. ' : ''}
+            {p.previousFen.split(' ')[1] === 'w'
+              ? p.previousFen.split(' ')[5] + '. '
+              : i === 0
+                ? p.previousFen.split(' ')[5] + '… '
+                : ''}
             {p.san}
           </button>
         ))}
@@ -200,10 +204,13 @@ function Drill({ id, o, mode, sound, animate, save, setMode }) {
   const [feedback, say] = useState('')
   const [review, select] = useState(null)
   const [index, go] = useState(0)
-  const seq = useMemo(() => (review ? positions(review.moves, review.fen) : [root]), [review, root])
+  const seq = useMemo(
+    () => (review ? [review.before, ...positions(review.moves, review.before.fen).slice(1)] : [root]),
+    [review, root],
+  )
   function show(moves, avoid = false) {
     const before = avoid ? positions(start.split(' ').slice(0, -1).join(' ')).at(-1) : root
-    select({ moves, fen: before.fen })
+    select({ moves, before, avoid })
     go(1)
   }
   function play(from, to, legal) {
@@ -214,7 +221,7 @@ function Drill({ id, o, mode, sound, animate, save, setMode }) {
       return say(
         training
           ? 'Ход допустим, но вне подготовленных линий. Найди ещё один вариант.'
-          : 'Сравни с более сильным ресурсом. Что грозит после последнего хода?',
+          : 'Ход легален. В разборе выбран другой ресурс. Проверь шахи, взятия и прямые угрозы.',
       )
     }
     sound('correct')
@@ -226,8 +233,16 @@ function Drill({ id, o, mode, sound, animate, save, setMode }) {
   return (
     <Frame position={seq[index]} black={black} move={review ? null : play} animate={animate}>
       <span className="eyebrow">
-        {black ? 'За чёрных' : 'За белых'} ·{' '}
-        {training ? 'Развилка' : trap ? 'Дебютный эпизод' : 'Партия главы'}
+        {review
+          ? seq[index].san?.endsWith('#')
+            ? 'Мат'
+            : seq[index].fen.split(' ')[1] === 'b'
+              ? 'Ход чёрных'
+              : 'Ход белых'
+          : black
+            ? 'За чёрных'
+            : 'За белых'}{' '}
+        · {training ? 'Развилка' : trap ? 'Дебютный эпизод' : 'Партия главы'}
       </span>
       <h2>{review ? 'Сравни продолжения' : 'Как ответить на ' + root.san + '?'}</h2>
       <p role="status">{feedback}</p>
@@ -236,7 +251,7 @@ function Drill({ id, o, mode, sound, animate, save, setMode }) {
           <p>
             {training
               ? 'Выбери продолжение репертуара. Сначала проверь, какую угрозу создал соперник.'
-              : 'Найди сильнейший ресурс. Сравни два хода и рассчитай ответ соперника.'}
+              : 'Сравни два продолжения и рассчитай ответ соперника. Найди тактическую идею партии.'}
           </p>
           <button
             onClick={() => {
@@ -252,7 +267,9 @@ function Drill({ id, o, mode, sound, animate, save, setMode }) {
           <Playback seq={seq} step={index} jump={go} />
           {training ? (
             <>
-              <p>{branchNotes[o.id][move]}</p>
+              <p>
+                Идея хода {move}. {branchNotes[o.id][move]}
+              </p>
               <div className="actions">
                 {answers.map((s) => (
                   <button key={s} aria-pressed={review.moves === s} onClick={() => show(s)}>
@@ -261,16 +278,24 @@ function Drill({ id, o, mode, sound, animate, save, setMode }) {
                 ))}
               </div>
               <p>
-                Частота {move} в выборке — {frequency} из {fork.total} партий. По этим данным
-                нельзя судить о силе хода.
+                Частота {move} в выборке — {frequency} из {fork.total} партий. По этим данным нельзя судить о
+                силе хода.
               </p>
             </>
           ) : (
             <>
-              <p>{trap ? errorNotes[o.id] : guides[o.id][1][game.ply]}</p>
+              <p>
+                {review.avoid
+                  ? 'Вместо ' + root.san + ' рассмотрим ' + seq[1].san + '.'
+                  : 'Разбор позиции после ' + root.san + '.'}
+              </p>
+              <p>
+                {review.avoid && 'Что произошло в партии. '}
+                {trap ? errorNotes[o.id] : guides[o.id][1][game.ply]}
+              </p>
               <details>
                 <summary>Ходы до позиции</summary>
-                <p>{start}</p>
+                <p>{review.avoid ? start.split(' ').slice(0, -1).join(' ') : start}</p>
               </details>
               <a href={game.url + '#' + game.ply} target="_blank" rel="noreferrer">
                 Исходная партия Lichess ↗

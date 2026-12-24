@@ -59,7 +59,6 @@ try {
     await move(source, initial.options[0].next.mt)
     await p.getByText(/^Верно/).waitFor()
     await p.reload()
-    await btn('Продолжить занятие')
     await p.getByText(/^Верно/).waitFor()
     assert.equal((await read()).answers.length, 1)
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + 'answer' + width + '.png' })

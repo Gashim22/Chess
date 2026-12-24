@@ -1,4 +1,4 @@
-import { validDaily } from './dailySchema.js'
+import { validDaily, validMove } from './dailySchema.js'
 const key = 'chess_book_v2'
 const legacy = 'chess_v1'
 const isRecord = x => x !== null && typeof x === 'object' && !Array.isArray(x)
@@ -10,14 +10,25 @@ function readObject(name) {
   return value
 }
 
+function readBook() {
+  const book = readObject(key)
+  for (const [id,value] of Object.entries(book)) {
+    if (id === 'lines') {
+      for (const marks of Object.values(record(value))) {
+        record(marks)
+        for (const mode of ['l','p','q','side']) if (mode in marks) check(typeof marks[mode]==='boolean')
+      }
+    } else validateEntry(id,value)
+  }
+  return book
+}
+
 export function readProgress() {
   let old = {}, book, error = ''
   try { old = readObject(legacy) }
   catch { error = 'Не удалось прочитать старый прогресс. Исходные данные сохранены без изменений.' }
   try {
-    book = readObject(key)
-    if (book.daily !== undefined && !validDaily(book.daily)) throw new Error()
-    if (book.lines !== undefined && !isRecord(book.lines)) throw new Error()
+    book = readBook()
   } catch {
     return {old, book:{}, blocked:true, error:'Не удалось прочитать прогресс. Запись отключена, выгрузите копию.'}
   }
@@ -32,9 +43,7 @@ export function saveProgress(state, patch) {
   let book = state.book, failed = false
   try {
     if (!state.blocked) {
-      const current = readObject(key)
-      if (current.lines !== undefined && !isRecord(current.lines)) throw new Error()
-      book = current
+      book = readBook()
     }
   } catch { failed = true }
   const changes = [...(state.changes || []),patch]
@@ -112,6 +121,7 @@ function validateEntry(id, value) {
       if ('hint' in value) check(Number.isInteger(value.hint) && value.hint >= 0 && value.hint <= 3)
     }
     if (id.startsWith('practice_v3_')) {
+      if ('first' in value) check(Object.values(record(value.first)).every(validMove))
       if ('hint' in value) check(typeof value.hint === 'boolean')
       if ('interval' in value) check(value.interval <= 2)
       if (value.done) check(value.solved && value.completed && value.due && value.step)

@@ -73,8 +73,11 @@ function Practice({ item, showScotch, book, save, sound, animate, back }) {
   const boardBox = useRef(null)
   const { main, lines, decisions, count, black } = useMemo(() => prepare(item), [item])
   const previous = book['course_' + id]
-  const saved = book[key(id)] || {}
-  const step = Number.isInteger(saved.step) && saved.step >= 0 && saved.step <= count ? saved.step : 0
+  const stored = book[key(id)] || {}
+  const stale =
+    stored.step > count || (stored.done && stored.step !== count) || (stored.solved && !stored.step)
+  const saved = stale ? restart(stored) : stored
+  const step = saved.step ?? 0
   const [review, setReview] = useState(null)
   const { position, target, branch, goal } = decisions[Math.max(0, step - 1)]
   const active = step > 0 && !saved.solved
@@ -180,6 +183,9 @@ function Practice({ item, showScotch, book, save, sound, animate, back }) {
         )}
         {!step ? (
           <>
+            {stale && (
+              <p>Состав задания изменился. Прошлый результат сохранён. Начни новый разбор с первого хода.</p>
+            )}
             <p>{intro}</p>
             {game && <p>{item.prompt}</p>}
           </>
@@ -200,7 +206,10 @@ function Practice({ item, showScotch, book, save, sound, animate, back }) {
         </div>
         {saved.done && (
           <>
-            <p>{why}</p>
+            <p>
+              <strong>Основная линия. </strong>
+              {why}
+            </p>
             <div className="actions">
               {lines.map(([label, seq], line) => (
                 <button
@@ -216,7 +225,10 @@ function Practice({ item, showScotch, book, save, sound, animate, back }) {
                 </button>
               ))}
             </div>
-            <p>{compare}</p>
+            <p>
+              <strong>Сравнение вариантов. </strong>
+              {compare}
+            </p>
             {game && (
               <p>
                 <a href={item.url} target="_blank" rel="noreferrer">
@@ -253,7 +265,9 @@ function Practice({ item, showScotch, book, save, sound, animate, back }) {
               {step ? (decisions[step]?.branch ? 'Вторая защита' : 'Ответ соперника') : 'Попробовать'}
             </button>
           )}
-          {saved.done && showScotch && id === 'scotch' && <button onClick={showScotch}>Шотландская партия →</button>}
+          {saved.done && showScotch && id === 'scotch' && (
+            <button onClick={showScotch}>Шотландская партия →</button>
+          )}
           {step > 0 && (
             <button
               onClick={() => {

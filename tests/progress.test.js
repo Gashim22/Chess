@@ -189,3 +189,22 @@ test('Перенос отметок сравнения и разобранных
   assert.throws(() => previewBackup('{"version":2,"session":{"pair_scotch_0_rapid":"yes"}}'));
   assert.throws(() => previewBackup('{"version":2,"session":{"fixed_t/scotch/1":-1}}'));
 });
+
+test('Вложенные данные из хранилища и файла проверяются до использования',t=>{
+  const store=storage(t)
+  for (const data of [{lesson:{step:3,message:{}}},{lines:{'french/advance':{l:'no'}}},{practice_v3_scotch:{first:{1:[null,null]}}}]){
+    const raw=JSON.stringify(data)
+    store.setItem(key,raw)
+    const state=readProgress()
+    assert.equal(state.blocked,true)
+    assert(saveProgress(state,practice).pending)
+    assert.equal(store.getItem(key),raw)
+  }
+})
+
+test('Повреждение во второй вкладке не затирается при следующем ходе',t=>{
+  const store=storage(t),state=readProgress()
+  store.setItem(key,'{"daily":{}}')
+  assert.equal(saveProgress(state,practice).pending,true)
+  assert.equal(store.getItem(key),'{"daily":{}}')
+})

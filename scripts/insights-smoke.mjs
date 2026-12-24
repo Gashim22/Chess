@@ -83,6 +83,8 @@ try {
       }
     }
     await p.reload()
+    await p.locator('.insights').waitFor()
+    await p.goto(process.argv[2] || 'http://127.0.0.1:4173/')
     await btn('Сравнение позиций')
     if (!rapid) await btn('Блиц')
     await p.locator('.insights section').first().waitFor()

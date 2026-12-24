@@ -8,8 +8,9 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test tests/*.test.js",
-    "prebuild": "npm test"
+    "test": "node --test tests/*.test.js && npm run validate:content",
+    "prebuild": "npm test",
+    "validate:content": "node scripts/validate-content.mjs"
   },
   "dependencies": {
     "chess.js": "1.4.0",

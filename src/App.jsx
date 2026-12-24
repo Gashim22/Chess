@@ -1,3 +1,4 @@
+import { address, resolvePage } from './navigation'
 import { Today, TodayLink } from './Today'
 import { Personal, PersonalLink } from './Personal'
 import {
@@ -427,6 +428,9 @@ function Opening({ o, state, save, sound, animate, open }) {
   const v = o.variations[index]
   const id = o.id + '/' + v.id
   const positions = linePositions(v)
+  useLayoutEffect(() => {
+    window.history.replaceState(null, '', address({ ...o, variant: v.id, mode }))
+  }, [o, v.id, mode])
   const picked = !!state.book[selectionKey(id)]
   const flags = result(state, o.id, v.id)
   const complete = useCallback((mode) => save({ line: { id: o.id + '/' + v.id, mode } }), [save, o.id, v.id])
@@ -512,7 +516,21 @@ function Opening({ o, state, save, sound, animate, open }) {
 export default function App() {
   const [state, set] = useState(readProgress)
   const latest = useRef(state)
-  const [page, open] = useState(null)
+  const pause = useRef(null)
+  const [page, display] = useState(() => resolvePage(window.location.hash, state.book))
+  const open = useCallback((next) => {
+    const url = address(next)
+    window.history[url === window.location.hash ? 'replaceState' : 'pushState'](null, '', url)
+    display(next)
+  }, [])
+  useEffect(() => {
+    function navigate() {
+      pause.current?.suspend()
+      display(resolvePage(window.location.hash, latest.current.book))
+    }
+    window.addEventListener('popstate', navigate)
+    return () => window.removeEventListener('popstate', navigate)
+  }, [])
   useLayoutEffect(() => {
     if (page) window.scrollTo({ top: 0, behavior: 'instant' })
   }, [page])
@@ -529,7 +547,6 @@ export default function App() {
     },
     [audio],
   )
-  const pause = useRef(null)
   const back = () => {
     pause.current?.suspend()
     open(page?.returnTo || null)
@@ -634,7 +651,7 @@ export default function App() {
           />
         </main>
       ) : (
-        <Opening open={open} o={page} {...{ state, save, sound, animate }} />
+        <Opening key={address(page)} open={open} o={page} {...{ state, save, sound, animate }} />
       )}
       <dialog
         onClose={() => {

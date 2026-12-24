@@ -3,7 +3,7 @@ const number = (x) => Number.isSafeInteger(x) && x >= 0
 const flag = (x) => x === undefined || typeof x === 'boolean'
 const pair = (x) => Array.isArray(x) && x.length === 2
 const cell = (x) => pair(x) && x.every((n) => number(n) && n < 8)
-const move = (x) => pair(x) && x.every(cell)
+export const validMove = (x) => pair(x) && x.every(cell)
 const id = (x) =>
   typeof x === 'string' && /^(o\/[prnbqkPRNBQK1-8/]+ [wb] [KQkq-]+ (-|[a-h][36])|t\/[\w-]+\/\d+)$/.test(x)
 const line = (x) => typeof x === 'string' && /^[\w-]+\/[\w-]+$/.test(x)
@@ -13,8 +13,8 @@ function attempt(a) {
     flag(a.hint) &&
     flag(a.solved) &&
     (!('wrong' in a) || number(a.wrong)) &&
-    (a.first === undefined || move(a.first)) &&
-    (!a.solved || (move(a.first) && number(a.option) && typeof a.san === 'string'))
+    (a.first === undefined || validMove(a.first)) &&
+    (!a.solved || (validMove(a.first) && number(a.option) && typeof a.san === 'string'))
   )
 }
 export function validDaily(data) {
@@ -71,7 +71,7 @@ export function validDaily(data) {
             ))) &&
         flag(r.weak) &&
         flag(r.hint) &&
-        (r.first === undefined || move(r.first)) &&
+        (r.first === undefined || validMove(r.first)) &&
         ['attempts', 'misses', 'hints', 'independent', 'retries'].every(
           (k) => r[k] === undefined || number(r[k]),
         ),

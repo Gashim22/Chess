@@ -172,7 +172,7 @@ function Training({ daily, save, sound, animate, back, pauseRef }) {
   const item = run.queue[0],
     current = run.current
   const choice = card?.options[current.option ?? 0]
-  if (!choice)
+  if (!choice || (current.solved && choice.next.san !== current.san))
     return (
       <main className="panel">
         <p>Эта позиция изменилась в учебнике. Сохрани итог и начни новое занятие.</p>
@@ -224,7 +224,7 @@ function Training({ daily, save, sound, animate, back, pauseRef }) {
         </h2>
         {solved ? (
           <>
-            <p>{row ? row.v.moves[i].note.replace(/^⭐\s*/, '') : unit.why}</p>
+            <p>{row ? row.v.moves[i].note.replace(/^⭐\s*/, '') : 'План всей комбинации. ' + unit.why}</p>
             <p className="daily-caption">{row ? row.o.name + ' · ' + row.v.name : unit.name}</p>
             <button className="primary" onClick={() => submit({ type: 'next' })}>
               {last ? 'Посмотреть итог' : follow ? 'Ответ соперника' : 'Дальше'}
