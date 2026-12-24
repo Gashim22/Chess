@@ -179,3 +179,13 @@ test('Копия восстанавливает занятие с первой �
   corrupt[key]=null;
   assert.throws(()=>previewBackup(JSON.stringify(corrupt)));
 });
+
+test('Перенос отметок сравнения и разобранных позиций сохраняет типы', t => {
+  storage(t);
+  const book = { pair_scotch_0_rapid: true, 'fixed_t/scotch/1': 1760000000000 };
+  const copy = JSON.stringify(snapshot(saveProgress(readProgress(), book)));
+  storage(t);
+  assert.deepEqual(applyBackup(previewBackup(copy)).book, book);
+  assert.throws(() => previewBackup('{"version":2,"session":{"pair_scotch_0_rapid":"yes"}}'));
+  assert.throws(() => previewBackup('{"version":2,"session":{"fixed_t/scotch/1":-1}}'));
+});

@@ -27,6 +27,7 @@ import { Restore } from './Restore'
 import './App.css'
 import './motion.css'
 
+const Insights = lazy(() => import('./Insights.jsx'))
 const Chapter = lazy(() => import('./Chapter.jsx'))
 
 function isDone(state, o, v) {
@@ -82,6 +83,12 @@ function Catalog({ state, open, save, lesson }) {
       </div>
 
       <PersonalLink book={state.book} open={open} />
+      <div className="insight-links">
+        <button onClick={() => open({ insights: true, name: 'Мой прогресс' })}>Мой прогресс</button>
+        <button onClick={() => open({ insights: true, lab: true, name: 'Сравнение позиций' })}>
+          Сравнение позиций
+        </button>
+      </div>
       <Contents book={state.book} open={open} save={save} />
       <div className="row">
         <h2>Дебюты</h2>
@@ -531,7 +538,16 @@ export default function App() {
     <div className={'app ' + (dark ? 'night' : 'day') + (animate ? '' : ' still')}>
       <header>
         {page ? (
-          <button onClick={back} aria-label={page.returnTo?.personal ? 'Назад к репертуару' : 'К учебнику'}>
+          <button
+            onClick={back}
+            aria-label={
+              page.returnTo?.insights
+                ? 'Назад к списку'
+                : page.returnTo?.personal
+                  ? 'Назад к репертуару'
+                  : 'К учебнику'
+            }
+          >
             ←
           </button>
         ) : (
@@ -586,8 +602,12 @@ export default function App() {
             open('lesson')
           }}
         />
+      ) : page.insights ? (
+        <Suspense fallback={<p role="status">Загружаю позиции…</p>}>
+          <Insights {...{ page, open, save, sound, animate, back }} book={state.book} />
+        </Suspense>
       ) : page.daily ? (
-        <Today daily={state.book.daily} {...{ save, sound, animate, back, pauseRef: pause }} />
+        <Today daily={state.book.daily} {...{ save, sound, animate, back, open, pauseRef: pause }} />
       ) : page.personal ? (
         <Personal {...{ page, state, save, open }} />
       ) : page.drill ? (

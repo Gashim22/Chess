@@ -76,6 +76,39 @@ function exerciseCards(book, reviews) {
   return tasks
 }
 
+export function dayKey(at) {
+  const d = new Date(at)
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, '0'),
+    String(d.getDate()).padStart(2, '0'),
+  ].join('-')
+}
+
+function addDay(history, answer, side) {
+  if (answer.retry) return history
+  const key = dayKey(answer.at)
+  // White attempts, white unaided, black attempts, black unaided.
+  const counts = [...(history[key] || [0, 0, 0, 0])]
+  const i = side === 'w' ? 0 : 2
+  counts[i]++
+  if (!answer.hint && !answer.wrong) counts[i + 1]++
+  return { ...history, [key]: counts }
+}
+
+// Older books only retained timestamps for the last session.
+export function dailyHistory(daily) {
+  if (daily?.history) return daily.history
+  let history = {}
+  for (const answer of daily?.run.answers || []) {
+    const side = answer.id.startsWith('o/')
+      ? answer.id.split(' ')[1]
+      : cardFor(new Map(), answer.id)?.position.fen.split(' ')[1]
+    if (side) history = addDay(history, answer, side)
+  }
+  return history
+}
+
 export function begin(book, minutes, now = Date.now(), random = Math.random) {
   const ids = selection(book)
   const deck = makeDeck(ids)
@@ -91,7 +124,11 @@ export function begin(book, minutes, now = Date.now(), random = Math.random) {
   })
   pool.sort((a, b) => a.priority - b.priority || (a.due || 0) - (b.due || 0) || a.rand - b.rand)
   const queue = pool.slice(0, minutes * 2).map(({ id, priority }) => ({ id, due: priority < 2 }))
-  return { reviews, run: { minutes, ids, elapsed: 0, queue, answers: [], current: {}, started: now } }
+  return {
+    history: dailyHistory(book.daily),
+    reviews,
+    run: { minutes, ids, elapsed: 0, queue, answers: [], current: {}, started: now },
+  }
 }
 
 export function expired(run) {
@@ -202,8 +239,15 @@ export function act(daily, deck, action, now, random = Math.random) {
     queue.splice(3, 0, { id: item.id, retry: true })
   }
   const previous = reviews[item.id]
+  const byLine = { ...previous?.byLine }
+  if (chosen.row && !item.retry && (matches.length === 1 || follow)) {
+    const [count, hits] = byLine[chosen.row.id] || [0, 0]
+    byLine[chosen.row.id] = [count + 1, hits + Number(!answer.hint && !answer.wrong)]
+  }
   const review = {
+    ...(chosen.row ? { byLine } : {}),
     ...updateReview(previous, answer, now),
+    ...(chosen.row ? { source: chosen.row.id } : {}),
     first: item.retry && previous?.first ? previous.first : answer.first,
     hint: item.retry ? !!(previous?.hint || answer.hint) : !!answer.hint,
     attempts: (previous?.attempts || 0) + 1,
@@ -213,6 +257,7 @@ export function act(daily, deck, action, now, random = Math.random) {
     retries: (previous?.retries || 0) + Number(!!item.retry),
   }
   return {
+    history: addDay(dailyHistory(daily), answer, card.position.fen.split(' ')[1]),
     reviews: { ...reviews, [item.id]: review },
     run: { ...run, current: solved, answers: [...run.answers, answer], queue },
   }

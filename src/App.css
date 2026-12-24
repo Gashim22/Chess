@@ -163,3 +163,5 @@ header button,.unit-title button{display:grid;place-items:center;background:tran
   .controls .pick-line{grid-row:1;grid-column:2}
   .personal-link{gap:10px;padding:12px}
 }
+.insight-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-8px 0 20px}
+.insight-links button{padding:9px 6px;font-size:14px}

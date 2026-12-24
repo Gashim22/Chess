@@ -50,7 +50,7 @@ export function TodayLink({ book, save, open }) {
   )
 }
 
-function Result({ daily, back }) {
+function Result({ daily, back, open }) {
   const { total, independent, hints, errors, recovered, next } = summary(daily)
   return (
     <main className="today-result panel">
@@ -82,6 +82,9 @@ function Result({ daily, back }) {
         </>
       ) : (
         <p>Можно начать новое занятие в любое время.</p>
+      )}
+      {total > 0 && (
+        <button onClick={() => open({ insights: true, name: 'Мой прогресс' })}>Мой прогресс</button>
       )}
       <button className="primary" onClick={back}>
         На главную
@@ -252,7 +255,7 @@ function Training({ daily, save, sound, animate, back, pauseRef }) {
 
 export function Today(props) {
   return finished(props.daily.run) ? (
-    <Result daily={props.daily} back={props.back} />
+    <Result daily={props.daily} back={props.back} open={props.open} />
   ) : (
     <Training {...props} />
   )

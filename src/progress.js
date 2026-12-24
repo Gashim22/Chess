@@ -91,6 +91,8 @@ function unpack(raw) {
 }
 
 function validateEntry(id, value) {
+  if (id.startsWith('fixed_')) { check(Number.isSafeInteger(value) && value>=0); return true }
+  if (id.startsWith('pair_')) { check(typeof value==='boolean'); return true }
   if (id === 'daily') { check(validDaily(value)); return true }
   if (id === 'primary_white' || id === 'primary_black') {
     check(typeof value === 'string' && (value === '' || /^[a-z0-9_-]+\/[a-z0-9_-]+$/i.test(value)))

@@ -1,0 +1,96 @@
+.insights {
+  max-width: 680px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.insights .panel {
+  max-width: none;
+}
+.insights .ratio {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.insights .ratio strong {
+  font:
+    normal 44px Georgia,
+    serif;
+  color: var(--accent);
+}
+.insights p,
+.insights small {
+  font-size: 14px;
+  color: var(--muted);
+}
+.insights h2 {
+  margin-top: 5px;
+}
+.insights .week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+.week b,
+.week small {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.week .track {
+  height: 66px;
+  border-radius: 4px;
+  width: 55%;
+  margin: 4px auto;
+  display: flex;
+  align-items: end;
+  background: var(--soft);
+  overflow: hidden;
+}
+.week .track div {
+  background: var(--accent);
+  width: 100%;
+}
+.insights .position-link {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px;
+  text-align: left;
+  line-height: 1.4;
+}
+.position-link small,
+.insights summary small {
+  display: block;
+  font-weight: 400;
+  margin-top: 5px;
+}
+.insights details {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.insights summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+.insights details button {
+  margin-top: 8px;
+}
+.insights .actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 780px) {
+  .insights {
+    max-width: 490px;
+  }
+  .week b,
+  .week small {
+    font-size: 11px;
+  }
+  .insights .tabs button {
+    padding: 6px;
+  }
+}
