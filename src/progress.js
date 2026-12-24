@@ -39,6 +39,10 @@ export function saveProgress(state, patch) {
   for (const change of changes) {
     if (change.line) {
       const {id, mode} = change.line
+      if (book.lines?.[id]?.[mode] === true) {
+        if (changes.length === 1 && !failed && !state.blocked) return {...state,book}
+        continue
+      }
       book = {...book, lines:{...book.lines, [id]:{...book.lines?.[id], [mode]:true}}}
     } else book = {...book,...change}
   }
@@ -85,7 +89,9 @@ function unpack(raw) {
 }
 
 function validateEntry(id, value) {
-  if (['animate','audio','dark'].includes(id) || /^(star|seen|fork|plan|error|trap)_/.test(id)) {
+  if (id === 'primary_white' || id === 'primary_black') {
+    check(typeof value === 'string' && (value === '' || /^[a-z0-9_-]+\/[a-z0-9_-]+$/i.test(value)))
+  } else if (['animate','audio','dark'].includes(id) || /^(star|seen|fork|plan|error|trap|repertoire)_/.test(id)) {
     check(typeof value === 'boolean')
   } else if (id === 'lesson' || /^(practice_v3|course)_/.test(id)) {
     record(value)
@@ -124,7 +130,7 @@ export function previewBackup(text) {
     const [opening, variation] = id.split('/')
     const current = result({old:local.old,book},opening,variation)
     for (const [mode, done] of Object.entries(record(marks))) {
-      if (!['l','p','q'].includes(mode)) { skipped++; continue }
+      if (!['l','p','q','side'].includes(mode)) { skipped++; continue }
       check(typeof done === 'boolean')
       if (done && !current[mode]) {
         book.lines = {...book.lines,[id]:{...book.lines?.[id],[mode]:true}}

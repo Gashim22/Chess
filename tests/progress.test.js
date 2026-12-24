@@ -139,3 +139,23 @@ test('Ошибки формата и записи, изменения в дру�
   assert.throws(()=>applyBackup(preview),/изменились/);
   assert.equal(store.getItem(key),'{"dark":true}');
 });
+
+test('Повторный зачёт одной линии не вызывает повторную запись', t => {
+  const store = storage(t);
+  const state = saveProgress(readProgress(),practice);
+  store.setItem = () => assert.fail('Повторная запись');
+  assert.equal(saveProgress(state,practice).pending,false);
+});
+
+test('Выбранные линии, основные варианты и боковой зачёт переносятся в новый профиль', t => {
+  storage(t);
+  const book = { 'repertoire_spanish/closed': true, primary_white:'spanish/closed',
+    'repertoire_sicilian/dragon':true, primary_black:'sicilian/dragon',lines:{'spanish/closed':{side:true}} };
+  const file=JSON.stringify(snapshot(saveProgress(readProgress(),book)));
+  storage(t);
+  const preview=previewBackup(file);
+  assert.equal(preview.skipped,0);
+  assert.deepEqual(applyBackup(preview).book,book);
+  assert.throws(()=>previewBackup('{"version":2,"session":{"primary_white":false}}'));
+  assert.throws(()=>previewBackup('{"version":2,"session":{"repertoire_sicilian/dragon":"yes"}}'));
+});

@@ -1,13 +1,22 @@
+import { Personal, PersonalLink } from './Personal'
+import {
+  library,
+  linePositions,
+  preparedReply,
+  replyIndex,
+  selectedLines,
+  selectionKey,
+  toggleLine,
+} from './repertoireIndex'
 import { MoveIcon } from './MoveIcon'
 import { positions as branchPositions } from './practice.js'
 import { guides } from './guides'
-import { alternatives, findAnswer } from './repertoire'
+import { alternatives, findAnswer, sameMove } from './repertoire'
 import { Contents, Unit } from './Course.jsx'
 import { Strategy } from './Strategy'
 import { plans } from './plans'
 import { lazy, Suspense, useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react'
 import { OPENINGS } from './openings'
-import { buildPositions } from './chess'
 import { Board } from './Board'
 import { PieceSVG } from './PieceSVG'
 import { Lesson } from './Lesson'
@@ -53,17 +62,24 @@ function Catalog({ state, open, save, lesson }) {
           </button>
         </div>
         <div className="art" aria-hidden="true">
-            <svg className="dial" viewBox="-110 -110 220 220" fill="none" stroke="currentColor">
-              <circle r="100" strokeDasharray="0.8 5.483" strokeWidth="4" />
-              <circle r="94" strokeWidth=".55" />
-              {Array.from({length: 8}, (_,i) => (
-                <path key={i} transform={`rotate(${i * 45})`} d="M0 -104L2 -99L0 -90L-2 -99Z" fill="currentColor" stroke="none"/>
-              ))}
-            </svg>
+          <svg className="dial" viewBox="-110 -110 220 220" fill="none" stroke="currentColor">
+            <circle r="100" strokeDasharray="0.8 5.483" strokeWidth="4" />
+            <circle r="94" strokeWidth=".55" />
+            {Array.from({ length: 8 }, (_, i) => (
+              <path
+                key={i}
+                transform={`rotate(${i * 45})`}
+                d="M0 -104L2 -99L0 -90L-2 -99Z"
+                fill="currentColor"
+                stroke="none"
+              />
+            ))}
+          </svg>
           <PieceSVG type="n" color="w" />
         </div>
       </div>
 
+      <PersonalLink book={state.book} open={open} />
       <Contents book={state.book} open={open} save={save} />
       <div className="row">
         <h2>Дебюты</h2>
@@ -117,13 +133,64 @@ function Catalog({ state, open, save, lesson }) {
   )
 }
 
-function Line({ o, v, practice, positions, complete, sound, animate, switchMode, nextLine, flags, setMode }) {
+function Drill({ page, open, state, save, sound, animate, back }) {
+  const rows = selectedLines(state.book, page.color)
+  const row = rows.find((item) => item.id === page.drill) || rows[0]
+  const complete = useCallback((mode, id) => save({ line: { id, mode } }), [save])
+  if (!row) return <Personal page={page.returnTo} {...{ open, state, save }} />
+  const { o, v } = row
+  function nextLine(id) {
+    const done = [...new Set([...(page.done || []), id])]
+    const next = rows.find((item) => !done.includes(item.id))
+    if (next) open({ ...page, drill: next.id, done, round: (page.round || 0) + 1 })
+    else back()
+  }
+  return (
+    <main>
+      <Line
+        key={row.id + ':' + (page.round || 0)}
+        practice
+        personal
+        book={state.book}
+        positions={linePositions(v)}
+        {...{ o, v, complete, sound, animate, nextLine }}
+        done={page.done || []}
+      />
+    </main>
+  )
+}
+
+function Line({
+  o,
+  v,
+  practice,
+  positions,
+  complete,
+  sound,
+  animate,
+  switchMode,
+  nextLine,
+  flags,
+  setMode,
+  book,
+  personal = false,
+  done,
+}) {
   const [step, go] = useState(0)
   const [hint, show] = useState(false)
   const [message, say] = useState('')
   const [round, restart] = useState(0)
   const [branch, setBranch] = useState(null)
   const sequence = branch?.sequence ?? positions
+  const route = branch?.row
+  const activeId = route?.id || o.id + '/' + v.id
+  const finishMode = branch && !personal ? 'side' : 'p'
+  const selected = useMemo(() => selectedLines(book, o.playAs), [book, o.playAs])
+  const index = useMemo(
+    () => (practice ? replyIndex(selected, o.playAs) : null),
+    [selected, o.playAs, practice],
+  )
+  const lastPersonal = personal && selected.every((row) => row.id === activeId || done.includes(row.id))
   const pos = sequence[step],
     next = sequence[step + 1]
   const black = o.playAs === 'black'
@@ -134,16 +201,35 @@ function Line({ o, v, practice, positions, complete, sound, animate, switchMode,
     go(step + 1)
     show(false)
     say('')
-    if (step + 2 === sequence.length) complete(branch ? 'side' : 'p')
-  }, [next, step, sequence, branch, sound, complete])
-  useEffect(() => {
+    if (step + 2 === sequence.length) complete(finishMode, activeId)
+  }, [next, step, sequence, finishMode, activeId, sound, complete])
+  useLayoutEffect(() => {
     if (!practice || mine || !next) return
     const id = setTimeout(advance, 620)
     return () => clearTimeout(id)
   }, [practice, mine, next, advance, round])
   function move(from, to, legal) {
-    if (String(from) === String(next.mf) && String(to) === String(next.mt)) return advance()
+    if (sameMove(next, from, to)) return advance()
     if (legal) {
+      const history = sequence.slice(0, step + 1)
+      const prepared = preparedReply(index, pos, from, to, history)
+      if (prepared) {
+        const { row, suffix } = prepared
+        sound('correct')
+        setBranch({ origin: branch?.origin ?? step, row, sequence: [...history, ...suffix] })
+        go(step + 1)
+        show(false)
+        if (suffix.length === 1) complete(personal ? 'p' : 'side', row.id)
+        return say(
+          personal
+            ? 'Переход в другой вариант репертуара.'
+            : 'Это ход из твоего репертуара. Можно продолжить или вернуться к развилке.',
+        )
+      }
+      if (personal) {
+        sound('wrong')
+        return say('Ход возможен, но его нет в выбранных вариантах. Попробуй другой.')
+      }
       const choice = findAnswer(pos.fen, alternatives(pos), from, to)
       if (choice) {
         sound('correct')
@@ -175,11 +261,11 @@ function Line({ o, v, practice, positions, complete, sound, animate, switchMode,
     window.addEventListener('keydown', handle)
     return () => window.removeEventListener('keydown', handle)
   }, [practice, step, next])
-  const strategy = !next && !branch && (
-    <Strategy plan={plans[o.id + '/' + v.id]} black={black} position={pos} />
+  const strategy = !next && (!branch || personal) && (
+    <Strategy plan={plans[activeId]} black={black} position={pos} />
   )
   const text = !next
-    ? branch
+    ? branch && !personal
       ? 'Боковая линия пройдена'
       : 'Вариант пройден'
     : mine
@@ -189,7 +275,8 @@ function Line({ o, v, practice, positions, complete, sound, animate, switchMode,
     <div className="workspace">
       <div className="boardbox">
         <Board
-          key={round} study={!practice}
+          key={round}
+          study={!practice}
           position={pos}
           black={black}
           animate={animate}
@@ -204,14 +291,20 @@ function Line({ o, v, practice, positions, complete, sound, animate, switchMode,
         {practice ? (
           <>
             <h2 aria-live="polite">{text}</h2>
+            {personal && (
+              <div>
+                <strong>{route?.o.name || o.name}</strong>
+                <p>{route?.v.name || v.name}</p>
+              </div>
+            )}
             <div className="actions">
               {next ? (
                 <button disabled={!mine} onClick={() => show(true)}>
                   Подсказка
                 </button>
               ) : (
-                <button className="primary" onClick={nextLine}>
-                  Следующий вариант →
+                <button className="primary" onClick={() => nextLine(activeId)}>
+                  {lastPersonal ? 'К репертуару' : 'Следующий вариант →'}
                 </button>
               )}
               <button
@@ -226,9 +319,13 @@ function Line({ o, v, practice, positions, complete, sound, animate, switchMode,
                 Сначала
               </button>
             </div>
-            {branch && (
+
+            {branch && !personal && (
               <>
-                <p>Продолжение вне основной линии. Результат сохраняется отдельно.</p>
+                <p>
+                  {route ? route.o.name + ' · ' + route.v.name : 'Продолжение вне основной линии.'} Результат
+                  сохраняется отдельно.
+                </p>
                 <button
                   onClick={() => {
                     go(branch.origin)
@@ -243,8 +340,8 @@ function Line({ o, v, practice, positions, complete, sound, animate, switchMode,
             )}
             {hint && next && <p>Сыграй {next.san}</p>}
             <p role="status">{message}</p>
-            {!next && <button onClick={() => setMode('fork')}>Против разных ответов</button>}
-            {!next && !branch && (
+            {!personal && !next && <button onClick={() => setMode('fork')}>Против разных ответов</button>}
+            {!personal && !next && !branch && (
               <p>
                 Практика завершена. {flags.l ? 'Вариант зачтён.' : 'Для полного зачёта заверши изучение.'}
               </p>
@@ -320,7 +417,8 @@ function Opening({ o, state, save, sound, animate, open }) {
   const practice = mode === 'repeat'
   const v = o.variations[index]
   const id = o.id + '/' + v.id
-  const positions = useMemo(() => buildPositions(v.moves), [v])
+  const positions = linePositions(v)
+  const picked = !!state.book[selectionKey(id)]
   const flags = result(state, o.id, v.id)
   const complete = useCallback((mode) => save({ line: { id: o.id + '/' + v.id, mode } }), [save, o.id, v.id])
   function pick(i) {
@@ -356,6 +454,22 @@ function Opening({ o, state, save, sound, animate, open }) {
             </option>
           ))}
         </select>
+        <button
+          className="pick-line"
+          aria-label={picked ? 'Убрать из репертуара' : 'Добавить в репертуар'}
+          title={picked ? 'Убрать из репертуара' : 'Добавить в репертуар'}
+          aria-pressed={picked}
+          onClick={() =>
+            save(
+              toggleLine(
+                state.book,
+                library.find((row) => row.id === id),
+              ),
+            )
+          }
+        >
+          {picked ? '★' : '☆'}
+        </button>
       </div>
       <div className="tabs chapter-tabs">
         {['learn', 'tasks', 'repeat'].map((m, i) => (
@@ -367,6 +481,7 @@ function Opening({ o, state, save, sound, animate, open }) {
       {mode === 'learn' || practice ? (
         <Line
           key={id + mode}
+          book={state.book}
           {...{ o, v, practice, positions, complete, sound, animate, flags, setMode }}
           switchMode={() => setMode('repeat')}
           nextLine={() => pick((index + 1) % o.variations.length)}
@@ -410,7 +525,7 @@ export default function App() {
     <div className={'app ' + (dark ? 'night' : 'day') + (animate ? '' : ' still')}>
       <header>
         {page ? (
-          <button onClick={back} aria-label="К учебнику">
+          <button onClick={back} aria-label={page.returnTo?.personal ? 'Назад к репертуару' : 'К учебнику'}>
             ←
           </button>
         ) : (
@@ -423,7 +538,14 @@ export default function App() {
             ? 'Шахматный практикум'
             : page?.name || (page ? 'Урок · Французская защита' : 'Шахматный учебник')}
         </strong>
-        <button className="settings" onClick={() => { enableRestore(true); settings.current.showModal() }} aria-label="Настройки">
+        <button
+          className="settings"
+          onClick={() => {
+            enableRestore(true)
+            settings.current.showModal()
+          }}
+          aria-label="Настройки"
+        >
           <svg
             aria-hidden="true"
             width="22"
@@ -457,6 +579,10 @@ export default function App() {
             open('lesson')
           }}
         />
+      ) : page.personal ? (
+        <Personal {...{ page, state, save, open }} />
+      ) : page.drill ? (
+        <Drill {...{ page, state, save, open, sound, animate, back }} />
       ) : page === 'lesson' ? (
         <main>
           <Lesson
@@ -499,11 +625,15 @@ export default function App() {
           </label>
         ))}
         <button onClick={() => backup(state)}>Скачать копию прогресса</button>
-        {restoring && !state.pending && !state.error && <Restore onRestore={(next) => {
-          latest.current = next
-          set(next)
-          open(null)
-        }} />}
+        {restoring && !state.pending && !state.error && (
+          <Restore
+            onRestore={(next) => {
+              latest.current = next
+              set(next)
+              open(null)
+            }}
+          />
+        )}
       </dialog>
     </div>
   )

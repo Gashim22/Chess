@@ -141,3 +141,25 @@ header button,.unit-title button{display:grid;place-items:center;background:tran
 .panel>a{color:var(--accent);text-underline-offset:3px}
 @media(min-width:781px){.controls select:first-child{max-width:60%}}
 .restore{margin-top:10px}.restore [role=status]:not(:empty){margin-top:12px;line-height:1.45}
+
+.personal-link{display:flex;align-items:center;text-align:left;gap:14px;width:100%;padding:14px 18px;margin:0 0 20px;background:var(--surface);border:1px solid var(--line)}
+.personal-link strong,.personal strong{font-size:17px}
+.personal-link small,.personal small{display:block;color:var(--muted);font-size:14px;font-weight:400;margin-top:3px}
+.personal-link>span:last-child{margin-left:auto;font-size:24px;color:var(--gold)}
+.personal{max-width:640px}
+.personal .tabs,.personal>p,.personal .panel{margin-bottom:20px}
+.personal label{cursor:pointer;gap:16px;padding:14px 0}
+.personal input{width:20px;min-height:20px;flex-shrink:0}
+.personal-line{padding:10px 0 20px;border-top:1px solid var(--line)}
+.personal-line .row{margin:0 0 6px}
+.personal-line .actions{margin-top:12px}
+.personal-line .row button{font-size:13px;background:transparent;color:var(--gold);padding:4px 8px}
+.personal .panel{max-width:none}
+.controls .pick-line{color:var(--gold);flex-shrink:0;width:44px;padding:0;font-size:21px}
+@media(max-width:780px){
+  .personal{max-width:490px}
+  .controls:has(.pick-line){display:grid;grid-template-columns:minmax(0,1fr) 44px}
+  .controls select:nth-child(2){grid-row:2;grid-column:1/-1}
+  .controls .pick-line{grid-row:1;grid-column:2}
+  .personal-link{gap:10px;padding:12px}
+}
