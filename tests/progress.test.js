@@ -159,3 +159,23 @@ test('Выбранные линии, основные варианты и бок
   assert.throws(()=>previewBackup('{"version":2,"session":{"primary_white":false}}'));
   assert.throws(()=>previewBackup('{"version":2,"session":{"repertoire_sicilian/dragon":"yes"}}'));
 });
+
+test('Копия восстанавливает занятие с первой попыткой, подсказкой и сроками повторения', async t => {
+  const { begin, makeDeck, act, currentCard } = await import('../src/daily.js');
+  const deck=makeDeck([]);
+  const initial=begin({},5,1000,()=>0);
+  const target=currentCard(deck,initial.run).options[0].next;
+  const solved=act(initial,deck,{type:'move',from:target.mf,to:target.mt},2000);
+  const next=act(solved,deck,{type:'next'},3000);
+  const error=act(next,deck,{type:'move',from:[7,7],to:[7,6]},4000);
+  const daily=act(error,deck,{type:'hint'},5000);
+  storage(t);
+  const file=JSON.stringify(snapshot(saveProgress(readProgress(),{daily})));
+  storage(t);
+  assert.deepEqual(applyBackup(previewBackup(file)).book.daily,daily);
+  assert.equal(previewBackup(file).added,0);
+  const corrupt=JSON.parse(file);
+  corrupt.session.daily.run.queue=[];
+  corrupt[key]=null;
+  assert.throws(()=>previewBackup(JSON.stringify(corrupt)));
+});

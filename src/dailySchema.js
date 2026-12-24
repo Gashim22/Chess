@@ -1,0 +1,62 @@
+const object = (x) => x !== null && typeof x === 'object' && !Array.isArray(x)
+const number = (x) => Number.isSafeInteger(x) && x >= 0
+const flag = (x) => x === undefined || typeof x === 'boolean'
+const pair = (x) => Array.isArray(x) && x.length === 2
+const cell = (x) => pair(x) && x.every((n) => number(n) && n < 8)
+const move = (x) => pair(x) && x.every(cell)
+const id = (x) =>
+  typeof x === 'string' && /^(o\/[prnbqkPRNBQK1-8/]+ [wb] [KQkq-]+ (-|[a-h][36])|t\/[\w-]+\/\d+)$/.test(x)
+const line = (x) => typeof x === 'string' && /^[\w-]+\/[\w-]+$/.test(x)
+function attempt(a) {
+  return (
+    object(a) &&
+    flag(a.hint) &&
+    flag(a.solved) &&
+    (!('wrong' in a) || number(a.wrong)) &&
+    (a.first === undefined || move(a.first)) &&
+    (!a.solved || (move(a.first) && number(a.option) && typeof a.san === 'string'))
+  )
+}
+export function validDaily(data) {
+  if (!object(data) || !object(data.reviews) || !object(data.run)) return false
+  const { run, reviews } = data
+  return (
+    [3, 5, 10].includes(run.minutes) &&
+    number(run.started) &&
+    number(run.elapsed) &&
+    (run.ended === undefined || number(run.ended)) &&
+    Array.isArray(run.ids) &&
+    run.ids.every(line) &&
+    Array.isArray(run.queue) &&
+    run.queue.length > 0 &&
+    run.queue.every(
+      (item) =>
+        object(item) &&
+        id(item.id) &&
+        flag(item.retry) &&
+        flag(item.due) &&
+        flag(item.follow) &&
+        (!item.follow || (line(item.source) && number(item.ply))),
+    ) &&
+    attempt(run.current) &&
+    Array.isArray(run.answers) &&
+    run.answers.every(
+      (a) => attempt(a) && a.solved && id(a.id) && flag(a.retry) && number(a.at) && number(a.elapsed),
+    ) &&
+    Object.entries(reviews).every(
+      ([name, r]) =>
+        id(name) &&
+        object(r) &&
+        number(r.due) &&
+        number(r.level) &&
+        r.level <= 4 &&
+        number(r.last) &&
+        flag(r.weak) &&
+        flag(r.hint) &&
+        (r.first === undefined || move(r.first)) &&
+        ['attempts', 'misses', 'hints', 'independent', 'retries'].every(
+          (k) => r[k] === undefined || number(r[k]),
+        ),
+    )
+  )
+}

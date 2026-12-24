@@ -1,0 +1,102 @@
+.today-link {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  margin: 16px 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.today-link p,
+.daily-caption,
+.daily-clock {
+  color: var(--muted);
+  font-size: 14px;
+}
+.today-link p {
+  margin-top: 5px;
+}
+.today-options,
+.daily-actions,
+.daily-head,
+.today-result dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.today-options button {
+  flex: 1;
+  white-space: nowrap;
+  border-radius: 6px;
+  color: var(--accent);
+}
+.today-link .recent,
+.daily-actions button {
+  background: transparent;
+  color: var(--accent);
+  font-size: 14px;
+  padding: 6px 4px;
+}
+.today-link .recent {
+  grid-column: 1/-1;
+  text-align: left;
+  padding-left: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.daily-clock {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.daily progress {
+  appearance: none;
+  height: 5px;
+  width: 100%;
+  border: 0;
+  border-radius: 4px;
+  background: var(--soft);
+  overflow: hidden;
+  accent-color: var(--accent);
+}
+.daily progress::-webkit-progress-bar {
+  background: var(--soft);
+}
+.daily progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.daily progress::-moz-progress-bar {
+  background: var(--accent);
+}
+.daily-actions {
+  border-top: 1px solid var(--line);
+}
+.today-result {
+  max-width: 510px;
+  margin: 24px auto;
+}
+.today-result dl {
+  margin: 0;
+}
+.today-result dl div {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+.today-result dd {
+  font-weight: 600;
+  margin: 0;
+}
+@media (max-width: 780px) {
+  .today-link {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+  .today-options button {
+    padding: 8px;
+  }
+  .daily-head {
+    flex-wrap: wrap;
+  }
+}

@@ -1,3 +1,4 @@
+import { Today, TodayLink } from './Today'
 import { Personal, PersonalLink } from './Personal'
 import {
   library,
@@ -47,6 +48,7 @@ function Catalog({ state, open, save, lesson }) {
   const completed = OPENINGS.flatMap((o) => o.variations.filter((v) => isDone(state, o, v))).length
   return (
     <main className="catalog">
+      <TodayLink book={state.book} save={save} open={open} />
       <div className="feature">
         <div>
           <span className="eyebrow">Интерактивный урок · 5 мин</span>
@@ -520,7 +522,11 @@ export default function App() {
     },
     [audio],
   )
-  const back = () => open(page?.returnTo || null)
+  const pause = useRef(null)
+  const back = () => {
+    pause.current?.suspend()
+    open(page?.returnTo || null)
+  }
   return (
     <div className={'app ' + (dark ? 'night' : 'day') + (animate ? '' : ' still')}>
       <header>
@@ -541,6 +547,7 @@ export default function App() {
         <button
           className="settings"
           onClick={() => {
+            pause.current?.suspend()
             enableRestore(true)
             settings.current.showModal()
           }}
@@ -579,6 +586,8 @@ export default function App() {
             open('lesson')
           }}
         />
+      ) : page.daily ? (
+        <Today daily={state.book.daily} {...{ save, sound, animate, back, pauseRef: pause }} />
       ) : page.personal ? (
         <Personal {...{ page, state, save, open }} />
       ) : page.drill ? (
@@ -607,7 +616,14 @@ export default function App() {
       ) : (
         <Opening open={open} o={page} {...{ state, save, sound, animate }} />
       )}
-      <dialog onClose={() => enableRestore(false)} ref={settings} aria-label="Настройки">
+      <dialog
+        onClose={() => {
+          enableRestore(false)
+          pause.current?.resume()
+        }}
+        ref={settings}
+        aria-label="Настройки"
+      >
         <div className="row">
           <h2>Настройки</h2>
           <button aria-label="Закрыть" onClick={() => settings.current.close()}>

@@ -1,3 +1,4 @@
+import { validDaily } from './dailySchema.js'
 const key = 'chess_book_v2'
 const legacy = 'chess_v1'
 const isRecord = x => x !== null && typeof x === 'object' && !Array.isArray(x)
@@ -15,6 +16,7 @@ export function readProgress() {
   catch { error = 'Не удалось прочитать старый прогресс. Исходные данные сохранены без изменений.' }
   try {
     book = readObject(key)
+    if (book.daily !== undefined && !validDaily(book.daily)) throw new Error()
     if (book.lines !== undefined && !isRecord(book.lines)) throw new Error()
   } catch {
     return {old, book:{}, blocked:true, error:'Не удалось прочитать прогресс. Запись отключена, выгрузите копию.'}
@@ -89,6 +91,7 @@ function unpack(raw) {
 }
 
 function validateEntry(id, value) {
+  if (id === 'daily') { check(validDaily(value)); return true }
   if (id === 'primary_white' || id === 'primary_black') {
     check(typeof value === 'string' && (value === '' || /^[a-z0-9_-]+\/[a-z0-9_-]+$/i.test(value)))
   } else if (['animate','audio','dark'].includes(id) || /^(star|seen|fork|plan|error|trap|repertoire)_/.test(id)) {
