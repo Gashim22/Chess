@@ -1,10 +1,11 @@
+import { MoveIcon } from './MoveIcon'
 import { positions as branchPositions } from './practice.js'
 import { guides } from './guides'
 import { alternatives, findAnswer } from './repertoire'
 import { Contents, Unit } from './Course.jsx'
 import { Strategy } from './Strategy'
 import { plans } from './plans'
-import { lazy, Suspense, useState, useEffect, useRef, useMemo, useCallback } from 'react'
+import { lazy, Suspense, useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react'
 import { OPENINGS } from './openings'
 import { buildPositions } from './chess'
 import { Board } from './Board'
@@ -14,6 +15,7 @@ import { readProgress, saveProgress, result, backup } from './progress'
 import { playSound } from './sound'
 import { Restore } from './Restore'
 import './App.css'
+import './motion.css'
 
 const Chapter = lazy(() => import('./Chapter.jsx'))
 
@@ -51,6 +53,13 @@ function Catalog({ state, open, save, lesson }) {
           </button>
         </div>
         <div className="art" aria-hidden="true">
+            <svg className="dial" viewBox="-110 -110 220 220" fill="none" stroke="currentColor">
+              <circle r="100" strokeDasharray="0.8 5.483" strokeWidth="4" />
+              <circle r="94" strokeWidth=".55" />
+              {Array.from({length: 8}, (_,i) => (
+                <path key={i} transform={`rotate(${i * 45})`} d="M0 -104L2 -99L0 -90L-2 -99Z" fill="currentColor" stroke="none"/>
+              ))}
+            </svg>
           <PieceSVG type="n" color="w" />
         </div>
       </div>
@@ -180,7 +189,7 @@ function Line({ o, v, practice, positions, complete, sound, animate, switchMode,
     <div className="workspace">
       <div className="boardbox">
         <Board
-          key={round + '-' + step}
+          key={round} study={!practice}
           position={pos}
           black={black}
           animate={animate}
@@ -258,11 +267,11 @@ function Line({ o, v, practice, positions, complete, sound, animate, switchMode,
                   disabled={to === step || !positions[to]}
                   onClick={() => go(to)}
                 >
-                  {mark}
+                  <MoveIcon mark={mark} />
                 </button>
               ))}
             </div>
-            <p>{step ? v.moves[step - 1].note.replace(/^⭐\s*/, '') : o.idea}</p>
+            <p key={step} className="commentary">{step ? v.moves[step - 1].note.replace(/^⭐\s*/, '') : o.idea}</p>
             {!step && <p>{guides[o.id][0]}</p>}
             {strategy}
             {!next && (
@@ -380,6 +389,9 @@ export default function App() {
   const [state, set] = useState(readProgress)
   const latest = useRef(state)
   const [page, open] = useState(null)
+  useLayoutEffect(() => {
+    if (page) window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [page])
   const settings = useRef(null)
   const [restoring, enableRestore] = useState(false)
   const { dark = false, animate = true, audio = true } = state.book

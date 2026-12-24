@@ -1,0 +1,337 @@
+.app {
+  --touch: 100ms;
+  --shift: 180ms;
+  --turn: 380ms;
+  --out: cubic-bezier(0.2, 0.72, 0.24, 1);
+  --glide: cubic-bezier(0.24, 0.62, 0.22, 1);
+  --pivot: cubic-bezier(0.46, 0.02, 0.22, 1);
+}
+button:not(.sq),
+input,
+select,
+summary,
+a {
+  transition:
+    background-color var(--shift) var(--out),
+    color var(--shift) var(--out),
+    border-color var(--shift),
+    transform var(--touch) var(--out),
+    opacity var(--touch);
+}
+@media (hover: hover) {
+  button:not(.sq):enabled:hover,
+  select:hover,
+  input:hover {
+    background-color: color-mix(in srgb, var(--soft), var(--accent) 10%);
+    border-color: var(--gold);
+  }
+  button.primary:enabled:hover,
+  .moves button[aria-pressed='true']:hover {
+    background-color: color-mix(in srgb, var(--accent), var(--ink) 18%);
+  }
+  .feature .primary:enabled:hover {
+    background: #fff7e2;
+  }
+  summary:hover,
+  a:hover {
+    color: var(--gold);
+  }
+}
+button:not(.sq):enabled:active,
+summary:active {
+  transform: translateY(1px) scale(0.987);
+}
+input[type='checkbox'] {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+input:focus-visible,
+select:focus-visible {
+  border-color: var(--gold);
+}
+dialog[open],
+details[open] > p,
+.workspace,
+.panel [role='status']:not(:empty) {
+  animation: reveal var(--shift) var(--out);
+}
+dialog[open]::backdrop {
+  animation: soften var(--shift) var(--out);
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes soften {
+  from {
+    opacity: 0;
+  }
+}
+.turntable {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  overflow-clip-margin: 6px;
+}
+.board {
+  --rotation: 0deg;
+  transform: rotate(var(--rotation));
+  transition: transform var(--turn) var(--pivot);
+  box-shadow:
+    0 0 0 1px #362c1f,
+    0 0 0 2px #e2c283,
+    0 0 0 5px #254638,
+    0 9px 22px #301d1324;
+}
+.board.inverted {
+  --rotation: 180deg;
+}
+.board::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    url('./grain.svg') repeat,
+    linear-gradient(130deg, #fff7d512, transparent 55%, #3324140c);
+  box-shadow: inset 0 0 10px #38261724;
+}
+.engraving,
+.figures {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+}
+.figures {
+  z-index: 2;
+}
+.piece,
+.depart {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12.5%;
+  height: 12.5%;
+  transform: translate(calc(var(--col) * 100%), calc(var(--row) * 100%));
+}
+.piece {
+  transition: transform var(--shift) var(--glide);
+}
+.piece.moving {
+  z-index: 2;
+}
+.figures svg {
+  position: absolute;
+  inset: 3%;
+  width: 94%;
+  height: 94%;
+  transform: rotate(calc(-1 * var(--rotation)));
+  transition: transform var(--turn) var(--pivot);
+}
+.figures .held {
+  z-index: 4;
+  transition: none;
+}
+.held svg {
+  filter: drop-shadow(0 3px 2px #25180752);
+}
+.board.active .sq:not([disabled]) {
+  cursor: pointer;
+}
+.board.active:has(.held) .sq {
+  cursor: grabbing;
+}
+.depart,
+.figures .former {
+  opacity: 0;
+  animation: retire var(--touch) var(--out);
+}
+.depart.taken {
+  animation-duration: var(--shift);
+}
+.figures .former {
+  animation-duration: var(--shift);
+}
+.figures .crowned,
+.piece.appear {
+  animation: emerge var(--shift) var(--out);
+}
+@keyframes retire {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes emerge {
+  0%,
+  38% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.sq {
+  background-image: linear-gradient(135deg, #fff9d70a, transparent);
+}
+.sq.last {
+  box-shadow: inset 0 0 0 100px #f4c45082;
+}
+.sq.mark,
+.sq.selected {
+  background-color: #edbd62;
+  box-shadow: inset 0 0 0 2px #a66528;
+}
+.sq.controlled::before {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  border: 2px solid #005952;
+  border-radius: 12%;
+  background: #21a99836;
+  box-shadow: 0 0 0 1px #ffffdb99;
+  animation: soften var(--shift) var(--out);
+}
+.sq.check {
+  background: radial-gradient(#ffe49f, #e77146 60%, #a83922);
+  box-shadow: inset 0 0 0 2px #8f2f24;
+}
+.inverted .sq small {
+  transform: rotate(180deg);
+  inset: auto 5% 2% auto;
+}
+.inverted .sq .file {
+  inset: 2% auto auto 5%;
+}
+.sq small {
+  font-variant-numeric: tabular-nums;
+}
+.dot,
+.ring {
+  animation: soften var(--touch) var(--out);
+}
+.overlay {
+  opacity: 0.94;
+  animation: soften var(--shift) var(--out);
+}
+.board-tools {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  gap: 4px;
+}
+.board-tools button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--muted);
+  background: transparent;
+}
+.board-tools button:last-child {
+  margin-left: auto;
+}
+.board-tools svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.board-tools [aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.still *,
+.instant *,
+.still dialog::backdrop {
+  animation-duration: 0s !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *::before,
+  *::after,
+  dialog::backdrop {
+    animation-duration: 0s !important;
+    transition: none !important;
+  }
+  button:not(.sq):enabled:active,
+  summary:active {
+    transform: none;
+  }
+}
+.move-icon {
+  display: block;
+  margin: auto;
+}
+.nav button:enabled:active .move-icon {
+  transform: scale(0.94);
+}
+.commentary,
+.panel [aria-live] h3,
+.strategy {
+  animation: soften var(--shift) var(--out);
+}
+.dial {
+  position: absolute;
+  inset: -14%;
+  width: 128%;
+  color: #e0bf7a;
+  opacity: 0.72;
+}
+.art .carving {
+  position: relative;
+}
+@media (max-width: 780px) {
+  .dial {
+    opacity: 0.48;
+  }
+  .board-tools {
+    margin-top: 5px;
+  }
+  .workspace:has(.board-tools) {
+    gap: 6px;
+  }
+}
+.still *::before,
+.still *::after,
+.instant *::before {
+  animation-duration: 0s !important;
+  transition: none !important;
+}
+
+.overlay path {
+  animation: trace var(--shift) var(--out);
+  transform-origin: left center;
+  transform-box: fill-box;
+}
+.overlay.attack {
+  opacity: 0.82;
+}
+@keyframes trace {
+  from {
+    transform: scaleX(0.45);
+  }
+}
+.still button:not(.sq):enabled:active,
+.still summary:active,
+.still .nav button:active .move-icon {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav button:enabled:active .move-icon {
+    transform: none;
+  }
+}

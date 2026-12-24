@@ -1,3 +1,4 @@
+import { MoveIcon } from './MoveIcon'
 import { errors } from './errors'
 import { errorNotes } from './errorNotes'
 import { branchNotes } from './branchNotes'
@@ -12,11 +13,11 @@ import { forks } from './forks'
 import { positions, tasksFor, key } from './practice.js'
 import { findAnswer, sanLabel } from './repertoire'
 
-function Frame({ position, black, animate, move, children }) {
+function Frame({ position, black, animate, move, children, study }) {
   return (
     <div className="workspace">
       <div className="boardbox">
-        <Board key={position.fen} position={position} black={black} animate={animate} onMove={move} />
+        <Board study={study} position={position} black={black} animate={animate} onMove={move} />
       </div>
       <section className="panel">{children}</section>
     </div>
@@ -33,7 +34,7 @@ function Playback({ seq, step, jump }) {
           [seq.length - 1, 'В конец', '»'],
         ].map(([n, label, text]) => (
           <button key={label} aria-label={label} disabled={!seq[n] || step === n} onClick={() => jump(n)}>
-            {text}
+            <MoveIcon mark={text} />
           </button>
         ))}
       </div>
@@ -62,7 +63,7 @@ function Model({ o, animate, sound, save, setMode }) {
     .map(Number)
     .find((n) => n > step)
   return (
-    <Frame position={seq[step]} black={o.playAs === 'black'} animate={animate}>
+    <Frame study position={seq[step]} black={o.playAs === 'black'} animate={animate}>
       <span className="eyebrow">
         {{ Blitz: 'Блиц', Rapid: 'Рапид', Classical: 'Классика' }[g.speed]} · {g.white} — {g.black} ·{' '}
         {g.result}

@@ -28,7 +28,7 @@ export function applyMove(board, san, color) {
 export function buildPositions(moves, startFen) {
   const game = new Chess(startFen);
   let board = snapshot(game);
-  const positions = [{ board, fen: board.fen, mf: null, mt: null, changed: [] }];
+  const positions = [{ board, fen: board.fen, mf: null, mt: null, changed: [], check: game.inCheck() }];
   for (const { san, color } of moves) {
     let move;
     try {
@@ -43,7 +43,7 @@ export function buildPositions(moves, startFen) {
       if (piece !== previous[r][c]) changed.push([r, c]);
     }));
     positions.push({
-      board, fen: board.fen, changed,
+      board, fen: board.fen, changed, previousFen: previous.fen,
       mf: coordinates(move.from), mt: coordinates(move.to),
       san: move.san, capture: Boolean(move.captured), check: game.inCheck(),
     });
@@ -57,4 +57,16 @@ export function getLegalMoves(position, row, col, color) {
   if (game.turn() !== color) return [];
   const moves = game.moves({ square: files[col] + (8 - row), verbose: true });
   return Array.from(new Set(moves.map(move => move.to)), coordinates);
+}
+
+// Attacks include defended pieces and differ from legal destinations.
+export function controlledByLastMove(position) {
+  if (!position.mt) return []
+  const [r, c] = position.mt
+  const game = new Chess(position.fen)
+  const source = files[c] + (8 - r)
+  const color = position.board[r][c][0]
+  return game.board().flatMap((row, y) => row.flatMap((_, x) =>
+    game.attackers(files[x] + (8 - y), color).includes(source) ? [8 * y + x] : []
+  ))
 }

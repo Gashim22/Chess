@@ -53,7 +53,7 @@ export function Lesson({ saved = {}, save, sound, animate, back }) {
   }
   return <div className="workspace">
     <div className="boardbox">
-      <Board key={step} position={position} black animate={animate && step !== 6 && step !== last}
+      <Board position={position} black animate={animate && step !== 6 && step !== last}
         onMove={step === 6 ? tryMove : undefined}
         marks={step === 6 && hint > 0 ? [d4] : []}
         arrow={step === 6 && hint === 3 ? [[1,2],c5] : arrow} />

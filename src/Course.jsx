@@ -1,3 +1,4 @@
+import { MoveIcon } from './MoveIcon'
 import { origins } from './origins'
 import { Board } from './Board'
 import { useState, useMemo, useRef } from 'react'
@@ -114,7 +115,6 @@ function Practice({ item, showScotch, book, save, sound, animate, back }) {
     <div className="workspace practice">
       <div className="boardbox" ref={boardBox}>
         <Board
-          key={visible.fen}
           position={visible}
           black={black}
           animate={animate && !!step}
@@ -128,7 +128,7 @@ function Practice({ item, showScotch, book, save, sound, animate, back }) {
               disabled={!review.ply}
               onClick={() => setReview({ ...review, ply: review.ply - 1 })}
             >
-              ‹
+              <MoveIcon mark="‹" />
             </button>
             <span>
               {review.ply ? visible.san : 'Позиция'} · {review.ply}/{lines[review.line][1].length - 1}
@@ -138,7 +138,7 @@ function Practice({ item, showScotch, book, save, sound, animate, back }) {
               disabled={review.ply === lines[review.line][1].length - 1}
               onClick={() => setReview({ ...review, ply: review.ply + 1 })}
             >
-              ›
+              <MoveIcon mark="›" />
             </button>
             <button aria-label="Закрыть разбор" onClick={() => setReview(null)}>
               ×

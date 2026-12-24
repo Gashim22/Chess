@@ -7,7 +7,6 @@ header strong{font:italic 24px/1.1 Georgia,serif;letter-spacing:-.6px}
 .brand,.icon{width:40px;height:40px;flex-shrink:0}
 button,select,input{border-radius:10px;min-height:44px;background:var(--soft);padding:10px 16px;font-weight:600;font-size:15px}
 button:disabled:not(.sq){opacity:.5}
-button:not(.sq):hover:not(:disabled){filter:brightness(1.09)}
 header button{font-size:21px;padding:0;width:44px;flex-shrink:0}
 .settings{margin-left:auto}
 .row{justify-content:space-between;margin:18px 0;color:var(--muted);font-size:14px}
@@ -39,14 +38,8 @@ input[type=search]{width:280px;font-weight:400}
 .sq{position:relative;border-radius:0;padding:0;min-height:0;min-width:0;display:grid;place-items:center;outline-offset:-3px}
 .light{background-color:#efe3c9;color:#476153}
 .dark{background-color:#789582;color:#fff9e8}
-.sq.last{box-shadow:inset 0 0 0 100px #fbc34877}
-.sq.selected,.sq.mark{background-color:#edb75c;box-shadow:inset 0 0 0 2px #98601e}
 .sq small{position:absolute;top:2%;left:5%;font-size:2cqw;pointer-events:none}
 .sq .file{inset:auto 5% 2% auto}
-.piece{position:absolute;inset:4%;pointer-events:none}
-.slide{animation:land 165ms ease-out;z-index:2}
-@keyframes land{from{transform:translate(calc(var(--x) / .92),calc(var(--y) / .92))}}
-.still *{animation:none}
 .overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.87;z-index:3}
 .dot,.ring{position:absolute;border-radius:50%;pointer-events:none}
 .dot{inset:34%;background:#10291e55}
@@ -118,9 +111,6 @@ header button,.unit-title button{display:grid;place-items:center;background:tran
 .catalog summary::marker,.chapter summary::marker,.panel summary::marker{color:var(--gold)}
 .board{border-radius:3px;box-shadow:0 0 0 2px #493726,0 0 0 3px #be9f60,0 0 0 5px #284031,0 10px 24px #37270f26}
 .boardbox{padding:5px}
-.sq{background-image:url('./grain.svg');background-size:320px 260px}
-.sq:nth-child(3n){background-position:63% 28%}
-.sq:nth-child(5n){background-position:28% 80%}
 .sq small{font-size:2.22cqw;line-height:1;font-weight:650}
 .dot{inset:36%;background:#203c31a8;box-shadow:0 0 0 1px #f4edce88}
 .ring{inset:1%;border:4px solid #95481ec9}

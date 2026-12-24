@@ -6,4 +6,4 @@ button,select{cursor:pointer}
 button{border:none;background:none;line-height:1.2}
 button:disabled{cursor:default}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e89f46;outline-offset:2px;z-index:5}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition:none!important}}
