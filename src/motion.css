@@ -3,20 +3,20 @@
   --shift: 180ms;
   --turn: 380ms;
   --out: cubic-bezier(0.2, 0.72, 0.24, 1);
-  --glide: cubic-bezier(0.24, 0.62, 0.22, 1);
+  --glide: 185ms cubic-bezier(0.28, 0.52, 0.33, 1);
   --pivot: cubic-bezier(0.46, 0.02, 0.22, 1);
 }
-button:not(.sq),
-input,
-select,
-summary,
-a {
-  transition:
-    background-color var(--shift) var(--out),
-    color var(--shift) var(--out),
-    border-color var(--shift),
-    transform var(--touch) var(--out),
-    opacity var(--touch);
+/* State changes must remain legible even during rapid navigation. */
+@media (hover: hover) {
+  button:where(.entry, .settings),
+  input,
+  select,
+  summary,
+  a {
+    transition:
+      background-color var(--touch),
+      border-color var(--touch);
+  }
 }
 @media (hover: hover) {
   button:not(.sq):enabled:hover,
@@ -39,7 +39,7 @@ a {
 }
 button:not(.sq):enabled:active,
 summary:active {
-  transform: translateY(1px) scale(0.987);
+  opacity: 0.8;
 }
 input[type='checkbox'] {
   accent-color: var(--accent);
@@ -49,20 +49,8 @@ input:focus-visible,
 select:focus-visible {
   border-color: var(--gold);
 }
-dialog[open],
-details[open] > p,
-.workspace,
-.panel [role='status']:not(:empty) {
-  animation: reveal var(--shift) var(--out);
-}
 dialog[open]::backdrop {
-  animation: soften var(--shift) var(--out);
-}
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
+  animation: soften var(--touch) var(--out);
 }
 @keyframes soften {
   from {
@@ -118,7 +106,7 @@ dialog[open]::backdrop {
   transform: translate(calc(var(--col) * 100%), calc(var(--row) * 100%));
 }
 .piece {
-  transition: transform var(--shift) var(--glide);
+  transition: transform var(--glide);
 }
 .piece.moving {
   z-index: 2;
@@ -169,8 +157,7 @@ dialog[open]::backdrop {
   }
 }
 @keyframes emerge {
-  0%,
-  38% {
+  0% {
     opacity: 0;
   }
   100% {
@@ -196,7 +183,7 @@ dialog[open]::backdrop {
   border-radius: 12%;
   background: #21a99836;
   box-shadow: 0 0 0 1px #ffffdb99;
-  animation: soften var(--shift) var(--out);
+  animation: soften var(--touch) var(--out);
 }
 .sq.check {
   background: radial-gradient(#ffe49f, #e77146 60%, #a83922);
@@ -218,7 +205,7 @@ dialog[open]::backdrop {
 }
 .overlay {
   opacity: 0.94;
-  animation: soften var(--shift) var(--out);
+  animation: soften var(--touch) var(--out);
 }
 .board-tools {
   display: flex;
@@ -267,22 +254,10 @@ dialog[open]::backdrop {
     animation-duration: 0s !important;
     transition: none !important;
   }
-  button:not(.sq):enabled:active,
-  summary:active {
-    transform: none;
-  }
 }
 .move-icon {
   display: block;
   margin: auto;
-}
-.nav button:enabled:active .move-icon {
-  transform: scale(0.94);
-}
-.commentary,
-.panel [aria-live] h3,
-.strategy {
-  animation: soften var(--shift) var(--out);
 }
 .dial {
   position: absolute;
@@ -312,26 +287,6 @@ dialog[open]::backdrop {
   transition: none !important;
 }
 
-.overlay path {
-  animation: trace var(--shift) var(--out);
-  transform-origin: left center;
-  transform-box: fill-box;
-}
 .overlay.attack {
   opacity: 0.82;
-}
-@keyframes trace {
-  from {
-    transform: scaleX(0.45);
-  }
-}
-.still button:not(.sq):enabled:active,
-.still summary:active,
-.still .nav button:active .move-icon {
-  transform: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .nav button:enabled:active .move-icon {
-    transform: none;
-  }
 }

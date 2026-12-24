@@ -271,7 +271,7 @@ function Line({ o, v, practice, positions, complete, sound, animate, switchMode,
                 </button>
               ))}
             </div>
-            <p key={step} className="commentary">{step ? v.moves[step - 1].note.replace(/^⭐\s*/, '') : o.idea}</p>
+            <p>{step ? v.moves[step - 1].note.replace(/^⭐\s*/, '') : o.idea}</p>
             {!step && <p>{guides[o.id][0]}</p>}
             {strategy}
             {!next && (

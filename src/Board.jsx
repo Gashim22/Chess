@@ -32,34 +32,36 @@ function Figure({ icon, styleName }) {
   )
 }
 
+const Sprite = memo(function Sprite({ prefix, type, at, moving, appear, promote, gone, taken }) {
+  const [y, x] = cells[at]
+  return (
+    <span
+      data-at={gone ? undefined : at}
+      className={
+        gone
+          ? 'depart ' + (taken ? 'taken' : '')
+          : 'piece' + (moving ? ' moving' : '') + (appear ? ' appear' : '')
+      }
+      style={{ '--col': x, '--row': y }}
+    >
+      <Figure icon={prefix + type} styleName={promote && !gone ? 'crowned' : ''} />
+      {promote && !gone && <Figure icon={prefix + promote} styleName="former" />}
+    </span>
+  )
+})
+
 const Figures = memo(function Figures({ position, prefix }) {
   const [frame, setFrame] = useState(() => arrange(position))
   if (frame.position.fen !== position.fen) {
     setFrame(arrange(position, frame))
     return null
   }
-  function draw({ id, type, at, moving, appear, promote }, gone) {
-    const [y, x] = cells[at]
-    return (
-      <span
-        key={id}
-        data-at={gone ? undefined : at}
-        className={
-          gone
-            ? 'depart ' + (frame.capture ? 'taken' : '')
-            : 'piece' + (moving ? ' moving' : '') + (appear ? ' appear' : '')
-        }
-        style={{ '--col': x, '--row': y }}
-      >
-        <Figure icon={prefix + type} styleName={promote && !gone ? 'crowned' : ''} />
-        {promote && !gone && <Figure icon={prefix + promote} styleName="former" />}
-      </span>
-    )
-  }
   return (
     <div className="figures" aria-hidden="true">
-      {frame.pieces.map((p) => draw(p, false))}
-      {frame.removed.map((p) => draw(p, true))}
+      {/* Moving a keyed node in the DOM cancels its transform transition in Chrome. */}
+      {frame.layers.map(({ id, ...piece }) => (
+        <Sprite key={id} {...piece} prefix={prefix} taken={piece.gone && frame.capture} />
+      ))}
     </div>
   )
 })
@@ -169,7 +171,8 @@ export function Board({ position, black, onMove, arrow, marks = [], animate = tr
     const root = board.current
     if (root.getAnimations().length) {
       for (const animation of root.getAnimations({ subtree: true })) {
-        if (animation.transitionProperty === 'transform') animation.finish()
+        if (animation.transitionProperty === 'transform' && !animation.effect.target.matches('.piece'))
+          animation.finish()
       }
     }
     const [r, c] = cell
@@ -200,8 +203,11 @@ export function Board({ position, black, onMove, arrow, marks = [], animate = tr
       select({ fen: position.fen, cell: d.cell })
       d.node.classList.add('held')
     }
-    const [x, y] = pointer(e, d)
-    d.node.style.transform = `translate(${(x - 0.5) * 100}%,${(y - 0.5) * 100}%)`
+    // Keep the grab point fixed, including when grabbed near a corner.
+    const delta = (inverted ? -800 : 800) / d.rect.width
+    const x = d.cell[1] * 100 + (e.clientX - d.x) * delta
+    const y = d.cell[0] * 100 + (e.clientY - d.y) * delta
+    d.node.style.transform = `translate(${x}%,${y}%)`
   }
   function release(e) {
     const d = drag.current

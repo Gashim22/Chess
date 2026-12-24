@@ -58,3 +58,20 @@ test('Контроль пешки, защищённые поля коня и ш�
   assert.deepEqual(controlledByLastMove(positions('Nf3').at(-1)), [28, 30, 35, 39, 51, 55, 60, 62])
   assert.ok(positions('Kd2', 'k3r3/8/8/8/8/8/8/4K3 w - - 0 1')[0].check)
 })
+
+test('Порядок узлов фигур сохраняется при ходе, взятии, рокировке и отмене', () => {
+  const seq = positions('e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O')
+  let frame = arrange(seq[0])
+  for (const position of [...seq.slice(1), ...seq.slice(0, -1).reverse()]) {
+    const next = arrange(position, frame)
+    const ids = (x) => x.layers.map((p) => p.id)
+    const old = ids(frame),
+      current = ids(next)
+    assert.equal(new Set(current).size, current.length)
+    assert.deepEqual(
+      current.filter((x) => old.includes(x)),
+      old.filter((x) => current.includes(x)),
+    )
+    frame = next
+  }
+})

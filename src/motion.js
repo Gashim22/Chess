@@ -37,5 +37,7 @@ export function arrange(position, previous) {
     })
   })
   const removed = previous?.pieces.filter((p) => !occupied.has(p.id)) ?? []
-  return { position, pieces, serial, removed, capture: !!ply && !!forward && ply.capture }
+  // Keep the DOM in creation order, including the fading captured piece.
+  const layers = pieces.concat(removed.map((p) => ({ ...p, gone: true }))).sort((a, b) => a.id - b.id)
+  return { position, pieces, serial, removed, layers, capture: !!ply && !!forward && ply.capture }
 }
